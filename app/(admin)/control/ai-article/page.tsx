@@ -60,10 +60,6 @@ export default function AIWriterPage() {
 
   const [copied, setCopied] = React.useState(false)
 
-  // =====================================================
-  // LOAD CATEGORIES
-  // =====================================================
-
   React.useEffect(() => {
     let mounted = true
 

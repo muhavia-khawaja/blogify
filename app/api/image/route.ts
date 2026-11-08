@@ -165,57 +165,124 @@ export async function POST(request: Request) {
       : ''
 
     const prompt = `
-Create a premium editorial featured image for an educational blog article.
+Create a premium, cinematic editorial article banner for Education With Hamza.
 
-Website:
-Education With Hamza
+ARTICLE INFORMATION:
+Website: Education With Hamza
+Article Title: "${title}"
+Category: "${category || 'General'}"
+Short Description: "${shortDescription}"
+Article Content: "${content}"
+Tags: "${tags}"
 
-Article title:
-"${title}"
+CREATIVE DIRECTION:
 
-Category:
-"${category || 'Education'}"
+Create a visually striking, professionally art-directed editorial banner inspired by premium sports documentaries, magazine covers, and high-end digital publications.
 
-Short description:
-"${shortDescription}"
+IMPORTANT: Every article must have its OWN unique visual identity.
+Analyze the article title, category, description, and content before deciding the composition.
 
-Relevant article content:
-"${content}"
+1. VISUAL STORYTELLING
+- Identify the main subject of the article.
+- Make that subject the visual centerpiece.
+- Use layered compositions, foreground and background elements.
+- Use multiple visual elements when they genuinely strengthen the story.
+- Create depth through dramatic lighting, shadows, atmospheric effects, and subtle textures.
+- Avoid generic stock-photo compositions.
 
-Tags:
-"${tags}"
+2. CATEGORY-SPECIFIC ART DIRECTION
 
-IMAGE REQUIREMENTS:
+Adapt the visual design according to the article:
 
-- Create a professional editorial/blog hero image.
-- The image must visually represent the article topic.
-- Suitable for Pakistani students and education readers.
-- Modern, clean and premium educational website aesthetic.
-- Wide landscape composition.
+Education:
+Books, classrooms, graduation environments, study materials, academic achievements.
+
+Science:
+Scientific experiments, molecular structures, futuristic laboratories, scientific concepts.
+
+Technology:
+Modern devices, artificial intelligence, computers, futuristic environments, digital innovation.
+
+Sports:
+Athletes, stadiums, action moments, dramatic sports photography, multiple visual perspectives.
+
+History:
+Historical environments, monuments, archival-inspired imagery, cinematic atmosphere.
+
+Biography:
+A strong central portrait or relevant subject, supporting visual moments, dramatic storytelling.
+
+News and Current Affairs:
+Relevant real-world environments, documentary-style imagery, visual storytelling.
+
+Mathematics:
+Geometric structures, mathematical symbols, equations, diagrams and abstract mathematical concepts.
+
+Physics:
+Energy, motion, experiments, particles, space, scientific instruments.
+
+Biology:
+Detailed natural environments, cells, anatomy, wildlife and biological structures.
+
+Chemistry:
+Laboratory environments, molecular models, chemical reactions and scientific equipment.
+
+For other categories, intelligently determine the most suitable visual direction.
+
+3. COMPOSITION AND DESIGN
+- Wide landscape banner, 16:9 composition.
+- Premium magazine-cover-level art direction.
 - Strong visual hierarchy.
-- Professional lighting.
-- High-quality realistic or polished editorial illustration depending on the topic.
-- Use relevant educational objects, environments, diagrams, books, classroom elements, technology or subject-specific visual elements when appropriate.
-- Make the main subject visually clear.
-- Leave some clean negative space so the image works well as a website hero image.
-- Use a sophisticated colour palette.
-- Do NOT include people unless they are genuinely useful for representing the topic.
-- Do NOT include logos.
-- Do NOT include brand names.
-- Do NOT include watermarks.
-- Do NOT include website URLs.
-- Do NOT include fake UI screenshots.
-- Do NOT include random text.
-- Do NOT put the article title as text on the image.
-- Do NOT create a poster.
-- Do NOT create an advertisement.
-- Do NOT create a book cover.
+- Dramatic cinematic lighting.
+- Rich contrast and sophisticated color grading.
+- Beautiful depth, realistic shadows and atmospheric backgrounds.
+- Carefully balanced foreground and background.
+- Use a powerful central composition with space for typography.
+- Professional 4K-quality appearance.
 
-The final result should look like a professionally designed featured image for a high-quality education website.
+4. TYPOGRAPHY
+- Display the article title prominently when appropriate.
+- Use bold, premium editorial typography.
+- Highlight important words using a contrasting accent color.
+- Combine large uppercase typography with smaller supporting text.
+- Typography must be clean, correctly spelled and readable.
+- Never invent additional headlines, dates, statistics or captions.
+- Do not use the website name as a logo.
+
+5. COLOR DIRECTION
+Choose colors based on the article subject.
+Use sophisticated combinations such as:
+- Black and gold for premium, dramatic stories.
+- Deep blue and cyan for technology and science.
+- Emerald and natural tones for biology.
+- Red, black and white for sports.
+- Warm cinematic tones for history and biographies.
+
+Do not force the same color palette on every article.
+
+6. QUALITY REQUIREMENTS
+- Professional editorial photography or polished cinematic illustration.
+- Realistic subjects and proportions.
+- Detailed textures.
+- High-end visual effects without excessive decoration.
+- No unnecessary objects.
+- No random text.
+- No watermarks.
+- No fake logos.
+- No unrelated people or objects.
+- No generic educational stock-photo appearance.
+
+FINAL OBJECTIVE:
+
+Create a visually unforgettable, premium editorial banner that communicates the article's story immediately.
+
+The design should feel individually created for this specific article, not generated from a repetitive template.
+
+The result must be suitable as the featured banner of a professional educational and informational publication.
 `
 
     const imageResponse = await openai.images.generate({
-      model: 'gpt-image-1',
+      model: 'gpt-image-2.6-flare',
       prompt,
       size: '1536x1024',
       quality: 'medium',

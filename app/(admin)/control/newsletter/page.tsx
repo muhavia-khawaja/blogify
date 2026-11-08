@@ -235,6 +235,14 @@ export default function NewsletterPage() {
         }),
       })
 
+      const contentType = response.headers.get('content-type')
+
+      if (!contentType?.includes('application/json')) {
+        throw new Error(
+          `API returned an invalid response (${response.status}). Check the API route.`,
+        )
+      }
+
       const result = await response.json()
 
       if (!response.ok) {
