@@ -18,7 +18,7 @@ import {
   getLandingPageTopics,
   saveSubscriptionAction,
 } from '@/utils/actions'
-import NewsletterCard from '@/components/Newsletter'
+import NewsletterCard from '@/components/NewsletterCard'
 
 export const revalidate = 0
 
