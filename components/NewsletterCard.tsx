@@ -2,10 +2,12 @@
 
 import React, { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
-import {
-  saveSubscriptionAction,
-  type SubscriptionActionState,
-} from '@/utils/actions'
+import { saveSubscriptionAction } from '@/utils/actions'
+
+type SubscriptionActionState = {
+  success: boolean | null
+  message: string
+}
 
 const initialState: SubscriptionActionState = {
   success: null,
@@ -48,7 +50,10 @@ function WaveAccent() {
 
 export default function NewsletterCard() {
   const [state, formAction] = useActionState(
-    saveSubscriptionAction,
+    saveSubscriptionAction as unknown as (
+      prevState: SubscriptionActionState,
+      formData: FormData,
+    ) => Promise<SubscriptionActionState>,
     initialState,
   )
 
@@ -62,7 +67,11 @@ export default function NewsletterCard() {
         Get fresh study guides and articles straight to your inbox.
       </p>
 
-      <form action={formAction} className='mt-4 space-y-3'>
+      <form
+        key={state.success ? 'subscribed' : 'idle'}
+        action={formAction}
+        className='mt-4 space-y-3'
+      >
         <input
           type='email'
           name='email'
@@ -77,6 +86,7 @@ export default function NewsletterCard() {
       {state.message ? (
         <p
           role='status'
+          aria-live='polite'
           className={`mt-3 text-xs font-semibold ${
             state.success ? 'text-katen-primary' : 'text-red-600'
           }`}
