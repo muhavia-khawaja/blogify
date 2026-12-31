@@ -59,7 +59,6 @@ export default function NewsletterPage() {
   const [articles, setArticles] = React.useState<Article[]>([])
   const [subscribers, setSubscribers] = React.useState<Subscriber[]>([])
 
-  // Multiple selected articles
   const [selectedArticleIds, setSelectedArticleIds] = React.useState<string[]>(
     [],
   )
@@ -112,12 +111,7 @@ export default function NewsletterPage() {
     fetchData()
   }, [fetchData])
 
-  /*
-   * Toggle one article.
-   *
-   * Clicking an unselected article adds it.
-   * Clicking a selected article removes it.
-   */
+ 
   const toggleArticle = (articleId: string) => {
     setSelectedArticleIds((current) => {
       if (current.includes(articleId)) {
@@ -130,16 +124,12 @@ export default function NewsletterPage() {
     setMessage(null)
   }
 
-  /*
-   * Remove an article from selection.
-   */
+ 
   const removeArticle = (articleId: string) => {
     setSelectedArticleIds((current) => current.filter((id) => id !== articleId))
   }
 
-  /*
-   * Select every currently filtered article.
-   */
+ 
   const selectAllFiltered = () => {
     const filteredIds = filteredArticles.map((article) => article.id)
 
@@ -150,25 +140,19 @@ export default function NewsletterPage() {
     })
   }
 
-  /*
-   * Clear all selections.
-   */
+ 
   const clearSelection = () => {
     setSelectedArticleIds([])
   }
 
-  /*
-   * Selected article objects.
-   */
+
   const selectedArticles = React.useMemo(() => {
     return selectedArticleIds
       .map((id) => articles.find((article) => article.id === id))
       .filter((article): article is Article => Boolean(article))
   }, [selectedArticleIds, articles])
 
-  /*
-   * Search articles.
-   */
+
   const filteredArticles = React.useMemo(() => {
     const query = articleSearch.trim().toLowerCase()
 
@@ -187,9 +171,7 @@ export default function NewsletterPage() {
     })
   }, [articles, articleSearch])
 
-  /*
-   * Send newsletter containing ALL selected articles.
-   */
+
   const handleSendNewsletter = async () => {
     if (selectedArticles.length === 0) {
       setMessage({

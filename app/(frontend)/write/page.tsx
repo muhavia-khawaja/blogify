@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
 import {
   FiArrowLeft,
+  FiArrowRight,
   FiChevronDown,
   FiImage,
   FiLock,
@@ -14,6 +14,8 @@ import {
   FiHash,
   FiCheck,
   FiLoader,
+  FiFileText,
+  FiLayers,
 } from 'react-icons/fi'
 
 import {
@@ -44,15 +46,34 @@ interface CurrentUser {
   image?: string | null
 }
 
-export default function WritePage() {
-  const router = useRouter()
+function WaveAccent({ centered = false }: { centered?: boolean }) {
+  return (
+    <svg
+      width='44'
+      height='8'
+      viewBox='0 0 44 8'
+      fill='none'
+      aria-hidden='true'
+      className={`mt-1.5 text-katen-primary ${centered ? 'mx-auto' : ''}`}
+    >
+      <path
+        d='M1 6.5C4.5 1.5 8 1.5 11.5 6.5C15 1.5 18.5 1.5 22 6.5C25.5 1.5 29 1.5 32.5 6.5C36 1.5 39.5 1.5 43 6.5'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+      />
+    </svg>
+  )
+}
 
+export default function WritePage() {
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [topics, setTopics] = useState<Topic[]>([])
 
   const [loading, setLoading] = useState(false)
   const [authChecking, setAuthChecking] = useState(true)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
@@ -67,8 +88,6 @@ export default function WritePage() {
     categoryId: '',
     topicIds: [] as string[],
   })
-
- 
 
   useEffect(() => {
     const initPage = async () => {
@@ -96,17 +115,15 @@ export default function WritePage() {
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
-
     if (!file) return
 
+    setNotice(null)
     setImageFile(file)
 
     const reader = new FileReader()
-
     reader.onloadend = () => {
       setImagePreview(reader.result as string)
     }
-
     reader.readAsDataURL(file)
   }
 
@@ -118,7 +135,6 @@ export default function WritePage() {
   const toggleTopic = (topicId: string) => {
     setForm((previous) => {
       const alreadySelected = previous.topicIds.includes(topicId)
-
       return {
         ...previous,
         topicIds: alreadySelected
@@ -130,95 +146,71 @@ export default function WritePage() {
 
   const continueToEditor = () => {
     if (!form.title.trim()) {
-      alert('Please add a title.')
+      setNotice('Please add a title before moving to content.')
       return
     }
-
     if (!form.categoryId) {
-      alert('Please select a category.')
+      setNotice('Please select a category before moving to content.')
       return
     }
-
+    setNotice(null)
     setStep(2)
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
-  event.preventDefault()
+    event.preventDefault()
 
-  if (!form.title.trim()) {
-    alert('Please add a title.')
-    setStep(1)
-    return
-  }
-
-  if (!form.categoryId) {
-    alert('Please select a category.')
-    setStep(1)
-    return
-  }
-
-  if (!form.long_desc.trim()) {
-    alert('Please write some content before publishing.')
-    return
-  }
-
-  setLoading(true)
-
-  try {
-    const formData = new FormData()
-
-    formData.append('title', form.title.trim())
-    formData.append(
-      'short_desc',
-      form.short_desc.trim()
-    )
-    formData.append(
-      'long_desc',
-      form.long_desc
-    )
-    formData.append(
-      'tags',
-      form.tags.trim()
-    )
-    formData.append(
-      'categoryId',
-      form.categoryId
-    )
-
-    form.topicIds.forEach((topicId) => {
-      formData.append('topicIds', topicId)
-    })
-
-    if (imageFile) {
-      formData.append('image', imageFile)
+    if (!form.title.trim()) {
+      setNotice('Please add a title.')
+      setStep(1)
+      return
     }
 
-    
-    formData.append('intent', 'submit')
+    if (!form.categoryId) {
+      setNotice('Please select a category.')
+      setStep(1)
+      return
+    }
 
-    await createArticle(formData)
-  } catch (error) {
-    console.error(
-      'Article submission failed:',
-      error
-    )
+    if (!form.long_desc.trim()) {
+      setNotice('Please write some content before publishing.')
+      return
+    }
 
-    setLoading(false)
+    setNotice(null)
+    setLoading(true)
 
-    alert(
-      'Something went wrong while submitting the article.'
-    )
+    try {
+      const formData = new FormData()
+      formData.append('title', form.title.trim())
+      formData.append('short_desc', form.short_desc.trim())
+      formData.append('long_desc', form.long_desc)
+      formData.append('tags', form.tags.trim())
+      formData.append('categoryId', form.categoryId)
+
+      form.topicIds.forEach((topicId) => {
+        formData.append('topicIds', topicId)
+      })
+
+      if (imageFile) {
+        formData.append('image', imageFile)
+      }
+
+      formData.append('intent', 'submit')
+      await createArticle(formData)
+    } catch (error) {
+      console.error('Article submission failed:', error)
+      setLoading(false)
+      setNotice('Something went wrong while submitting the article.')
+    }
   }
-}
-
 
   if (authChecking) {
     return (
-      <div className='min-h-screen bg-[#F8F9FC] flex items-center justify-center'>
-        <div className='text-center'>
-          <div className='w-10 h-10 rounded-full border-2 border-gray-200 border-t-[#3d348b] animate-spin mx-auto mb-4' />
-
-          <p className='text-[10px] font-black uppercase tracking-[0.3em] text-gray-400'>
+      <div className='flex min-h-screen items-center justify-center bg-bgPrimary'>
+        <div className='rounded-2xl border border-katen-border bg-white px-8 py-7 text-center shadow-katen-card'>
+          <div className='mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-2 border-katen-border border-t-katen-primary' />
+          <p className='text-[11px] font-bold uppercase tracking-[0.22em] text-katen-body'>
             Loading editor
           </p>
         </div>
@@ -232,11 +224,10 @@ export default function WritePage() {
 
   if (!user) {
     return (
-      <div className='min-h-screen bg-[#F8F9FC] flex'>
-        {/* Desktop visual */}
-        <div className='hidden lg:flex lg:w-1/2 bg-[#3d348b] flex-col justify-between p-14 relative overflow-hidden'>
+      <div className='flex min-h-screen bg-bgPrimary text-katen-navy'>
+        <div className='relative hidden flex-col justify-between overflow-hidden bg-katen-gradient p-14 lg:flex lg:w-1/2'>
           <div
-            className='absolute inset-0 opacity-[0.06]'
+            className='absolute inset-0 opacity-10'
             style={{
               backgroundImage:
                 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)',
@@ -244,28 +235,26 @@ export default function WritePage() {
             }}
           />
 
-          <div className='absolute -bottom-16 -right-10 text-[20rem] font-serif font-bold leading-none text-white/[0.04] select-none pointer-events-none'>
+          <div className='pointer-events-none absolute -bottom-16 -right-10 select-none font-serif text-[20rem] font-bold leading-none text-white/[0.06]'>
             E
           </div>
 
           <div className='relative z-10'>
-            <span className='text-[10px] font-black uppercase tracking-[0.4em] text-[#f7b801]'>
+            <span className='inline-flex items-center rounded-full bg-white/15 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.3em] text-white backdrop-blur-sm'>
               Education With Hamza
             </span>
           </div>
 
-          <div className='relative z-10 space-y-6'>
-            <div className='h-px w-12 bg-[#f7b801]' />
-
-            <h2 className='font-serif text-4xl font-bold text-white leading-tight max-w-md'>
+          <div className='relative z-10 space-y-5'>
+            <div className='h-1 w-12 rounded-full bg-white/80' />
+            <h2 className='max-w-md font-serif text-4xl font-bold leading-tight text-white'>
               Share what you know.
               <br />
-              <span className='italic font-normal text-white/50'>
+              <span className='font-normal italic text-white/75'>
                 Inspire someone else.
               </span>
             </h2>
-
-            <p className='text-xs uppercase tracking-[0.25em] text-white/40'>
+            <p className='text-xs font-semibold uppercase tracking-[0.25em] text-white/75'>
               Contributor access required
             </p>
           </div>
@@ -273,45 +262,45 @@ export default function WritePage() {
           <div />
         </div>
 
-        {/* Auth content */}
-        <div className='flex-1 flex items-center justify-center px-6 py-12'>
-          <div className='max-w-sm w-full text-center'>
-            <div className='w-16 h-16 rounded-3xl bg-red-50 border border-red-100 flex items-center justify-center mx-auto mb-7'>
-              <FiLock size={24} className='text-red-400' />
+        <div className='flex flex-1 items-center justify-center px-6 py-12'>
+          <div className='w-full max-w-md rounded-2xl border border-katen-border bg-white p-9 text-center shadow-katen-card'>
+            <div className='mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-katen-surface text-katen-primary'>
+              <FiLock size={24} />
             </div>
 
-            <span className='text-[9px] font-black uppercase tracking-[0.4em] text-red-400 block mb-4'>
+            <span className='mb-2 block text-[10px] font-extrabold uppercase tracking-[0.3em] text-katen-primary'>
               Sign in required
             </span>
 
-            <h2 className='text-3xl font-serif font-bold text-[#1A1A1A] mb-3'>
+            <h2 className='font-serif text-3xl font-bold text-katen-navy'>
               Start writing
             </h2>
+            <WaveAccent centered />
 
-            <p className='text-gray-400 font-serif italic mb-8'>
+            <p className='mt-3 font-serif italic text-katen-body'>
               Sign in to publish articles on Education With Hamza.
             </p>
 
-            <div className='space-y-3'>
+            <div className='mt-7 space-y-3'>
               <Link
                 href='/login'
-                className='block w-full py-4 rounded-2xl bg-[#3d348b] text-white text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#30286f] transition-colors'
+                className='block w-full rounded-full bg-katen-gradient py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95'
               >
                 Sign in
               </Link>
 
               <Link
                 href='/signup'
-                className='block w-full py-4 rounded-2xl border border-gray-200 bg-white text-[#3d348b] text-[10px] font-black uppercase tracking-[0.2em] hover:border-[#7678ed] transition-colors'
+                className='block w-full rounded-full border border-katen-border bg-white py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-katen-navy transition-colors hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary'
               >
                 Create account
               </Link>
 
               <Link
                 href='/'
-                className='flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-[#3d348b] transition-colors py-3'
+                className='flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-katen-body transition-colors hover:text-katen-primary'
               >
-                <FiArrowLeft size={12} />
+                <FiArrowLeft size={13} />
                 Return home
               </Link>
             </div>
@@ -321,422 +310,422 @@ export default function WritePage() {
     )
   }
 
+  const selectedCategory = categories.find((c) => c.id === form.categoryId)
 
   return (
-    <section className='min-h-screen bg-[#F8F9FC] text-[#1A1A1A]'>
-      {/* Header */}
-      <div className='fixed top-0 left-0 right-0 lg:left-[250px] z-50 bg-[#F8F9FC]/95 backdrop-blur-md border-b border-gray-100'>
-        <div className='max-w-5xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4'>
+    <section className='min-h-screen bg-bgPrimary text-katen-navy'>
+      {/* Sticky Studio Bar */}
+      <header className='sticky top-16 z-30 border-b border-katen-border bg-white/95 backdrop-blur-md lg:top-0'>
+        <div className='mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8'>
           <Link
             href='/latest'
-            className='group flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-[#3d348b] transition-colors'
+            className='group inline-flex items-center gap-2 rounded-full border border-katen-border bg-white px-3.5 py-1.5 text-xs font-bold text-katen-body transition-colors hover:border-katen-primary/40 hover:text-katen-primary'
           >
             <FiArrowLeft
-              size={13}
-              className='group-hover:-translate-x-1 transition-transform'
+              size={14}
+              className='transition-transform duration-200 group-hover:-translate-x-0.5'
             />
             <span className='hidden sm:inline'>Back to articles</span>
-            <span className='sm:hidden'>Back</span>
           </Link>
 
-          <div className='flex items-center gap-3'>
+          {/* Step Switcher */}
+          <div className='flex items-center gap-2 rounded-full border border-katen-border bg-katen-surface/70 p-1'>
             <button
               type='button'
               onClick={() => setStep(1)}
-              className={`text-[9px] font-black uppercase tracking-widest transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition-all ${
                 step === 1
-                  ? 'text-[#3d348b]'
-                  : 'text-gray-300 hover:text-gray-500'
+                  ? 'bg-katen-gradient text-white shadow-katen-btn'
+                  : 'text-katen-body hover:text-katen-navy'
               }`}
             >
+              <FiLayers size={12} />
               01 · Details
             </button>
 
-            <span className='h-px w-5 sm:w-8 bg-gray-200' />
-
             <button
               type='button'
-              onClick={() => {
-                if (form.title && form.categoryId) {
-                  setStep(2)
-                }
-              }}
-              className={`text-[9px] font-black uppercase tracking-widest transition-colors ${
+              onClick={continueToEditor}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition-all ${
                 step === 2
-                  ? 'text-[#3d348b]'
-                  : 'text-gray-300 hover:text-gray-500'
+                  ? 'bg-katen-gradient text-white shadow-katen-btn'
+                  : 'text-katen-body hover:text-katen-navy'
               }`}
             >
+              <FiFileText size={12} />
               02 · Content
             </button>
           </div>
 
-          <div className='flex items-center gap-2 min-w-0'>
+          {/* Author Chip */}
+          <div className='flex min-w-0 items-center gap-2'>
             {user.image ? (
-              <div className='relative w-7 h-7 rounded-full overflow-hidden border border-gray-200'>
+              <div className='relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-katen-surface'>
                 <Image
                   src={user.image}
                   alt={user.name}
                   fill
-                  className='object-cover'
-                  sizes='28px'
+                  className='object-cover object-top'
+                  sizes='32px'
                 />
               </div>
             ) : (
-              <div className='w-7 h-7 rounded-full bg-[#3d348b] text-white flex items-center justify-center text-[9px] font-black'>
-                {user.name?.charAt(0).toUpperCase()}
+              <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-katen-gradient text-xs font-extrabold text-white shadow-katen-btn'>
+                {user.name?.charAt(0).toUpperCase() || 'E'}
               </div>
             )}
 
-            <span className='hidden md:block text-[10px] font-black uppercase tracking-widest text-gray-400 truncate max-w-[130px]'>
+            <span className='hidden max-w-[130px] truncate text-xs font-bold text-katen-navy md:block'>
               {user.name}
             </span>
           </div>
         </div>
-      </div>
+      </header>
 
-      <form onSubmit={handleSubmit}>
+      <form
+        onSubmit={handleSubmit}
+        className='mx-auto max-w-5xl px-4 pb-24 pt-8 sm:px-6 lg:px-8 lg:pt-10'
+      >
+        {notice && (
+          <div className='mb-6 flex items-center justify-between gap-3 rounded-2xl border border-katen-primary/35 bg-white px-4 py-3 text-sm font-semibold text-katen-primary shadow-katen-card'>
+            <span>{notice}</span>
+            <button
+              type='button'
+              onClick={() => setNotice(null)}
+              aria-label='Dismiss notice'
+              className='rounded-full p-1 transition-colors hover:bg-katen-surface'
+            >
+              <FiX size={15} />
+            </button>
+          </div>
+        )}
+
+        {/* ───────────────────────── STEP 1 ───────────────────────── */}
         {step === 1 && (
-          <div className='pt-28 pb-20'>
-            <div className='max-w-5xl mx-auto px-5 md:px-8 space-y-10'>
-              {/* Heading */}
-              <div>
-                <span className='text-[9px] font-black uppercase tracking-[0.4em] text-[#3d348b] block mb-3'>
-                  New article
-                </span>
+          <div className='space-y-8'>
+            <div>
+              <span className='inline-flex items-center rounded-full bg-katen-surface px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-katen-primary'>
+                New article
+              </span>
 
-                <h1 className='text-4xl md:text-5xl font-serif font-bold leading-tight'>
-                  Compose your{' '}
-                  <span className='italic font-normal text-gray-400'>
-                    article.
-                  </span>
-                </h1>
-
-                <p className='mt-3 text-sm text-gray-400 max-w-xl'>
-                  Add the essential details first, then write and publish your
+              <h1 className='mt-3 font-serif text-3xl font-bold leading-tight text-katen-navy sm:text-5xl'>
+                Compose your{' '}
+                <span className='font-normal italic text-katen-body'>
                   article.
-                </p>
-              </div>
+                </span>
+              </h1>
+              <WaveAccent />
 
-              {/* Cover image */}
-              <div>
-                <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                  Cover image
-                </label>
+              <p className='mt-3 max-w-xl text-sm leading-relaxed text-katen-body'>
+                Add your cover, headline, and topics first, then move into the
+                rich editor.
+              </p>
+            </div>
 
-                {imagePreview ? (
-                  <div className='relative w-full aspect-[21/9] rounded-[2rem] overflow-hidden shadow-lg bg-white'>
-                    <Image
-                      src={imagePreview}
-                      alt='Article cover preview'
-                      fill
-                      className='object-cover'
-                    />
+            {/* Cover Image Card */}
+            <div className='overflow-hidden rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card sm:p-6'>
+              <label className='mb-3 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                Cover image
+              </label>
 
-                    <button
-                      type='button'
-                      onClick={removeImage}
-                      className='absolute top-4 right-4 w-10 h-10 bg-black/60 text-white rounded-full flex items-center justify-center hover:bg-black transition-colors'
-                      aria-label='Remove image'
-                    >
-                      <FiX size={16} />
-                    </button>
+              {imagePreview ? (
+                <div className='relative aspect-[21/9] w-full overflow-hidden rounded-xl border border-katen-border bg-katen-surface'>
+                  <Image
+                    src={imagePreview}
+                    alt='Article cover preview'
+                    fill
+                    className='object-cover object-top'
+                  />
+
+                  <button
+                    type='button'
+                    onClick={removeImage}
+                    className='absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-katen-navy/80 text-white backdrop-blur-sm transition-colors hover:bg-katen-primary'
+                    aria-label='Remove image'
+                  >
+                    <FiX size={16} />
+                  </button>
+                </div>
+              ) : (
+                <label className='group flex aspect-[21/9] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-katen-border bg-katen-surface/50 px-4 text-center transition-all hover:border-katen-primary/50 hover:bg-katen-surface'>
+                  <div className='mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-katen-primary shadow-katen-card transition-transform duration-200 group-hover:scale-105'>
+                    <FiImage size={20} />
                   </div>
-                ) : (
-                  <label className='flex flex-col items-center justify-center w-full aspect-[21/9] rounded-[2rem] border-2 border-dashed border-gray-200 bg-white cursor-pointer hover:border-[#7678ed] hover:bg-[#7678ed]/5 transition-all group'>
-                    <div className='w-14 h-14 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-center mb-4 group-hover:border-[#7678ed]/30 transition-colors'>
-                      <FiImage
-                        className='text-gray-300 group-hover:text-[#7678ed] transition-colors'
-                        size={22}
-                      />
-                    </div>
 
-                    <p className='text-[10px] font-black uppercase tracking-widest text-gray-400'>
-                      Add cover image
-                    </p>
+                  <p className='text-xs font-extrabold uppercase tracking-wider text-katen-navy'>
+                    Add cover image
+                  </p>
+                  <p className='mt-1 text-[11px] text-katen-body'>
+                    JPG, PNG, or WEBP · Recommended 21:9 or 16:9
+                  </p>
 
-                    <p className='text-[9px] text-gray-300 mt-1'>
-                      JPG, PNG or WEBP
-                    </p>
-
-                    <input
-                      type='file'
-                      className='hidden'
-                      accept='image/jpeg,image/png,image/webp'
-                      onChange={handleImageChange}
-                    />
-                  </label>
-                )}
-              </div>
-
-              {/* Title */}
-              <div>
-                <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                  Title
+                  <input
+                    type='file'
+                    className='hidden'
+                    accept='image/jpeg,image/png,image/webp'
+                    onChange={handleImageChange}
+                  />
                 </label>
+              )}
+            </div>
+
+            {/* Title & Summary Card */}
+            <div className='space-y-6 rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card sm:p-7'>
+              <div>
+                <div className='mb-2 flex items-center justify-between'>
+                  <label className='text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                    Title
+                  </label>
+                  <span className='text-[11px] font-semibold text-katen-body'>
+                    {form.title.length}/180
+                  </span>
+                </div>
 
                 <input
                   type='text'
-                  placeholder='Give your article a clear title...'
+                  placeholder='Give your article a clear, memorable title...'
                   required
                   maxLength={180}
-                  className='w-full bg-white border border-gray-100 rounded-2xl px-7 py-5 text-3xl md:text-4xl font-serif font-bold outline-none focus:border-[#7678ed] focus:ring-2 focus:ring-[#7678ed]/10 transition-all placeholder:text-gray-200 text-[#1A1A1A]'
+                  className='w-full rounded-2xl border border-katen-border bg-bgPrimary px-5 py-4 font-serif text-2xl font-bold text-katen-navy outline-none transition-all placeholder:text-katen-body/60 focus:border-katen-primary focus:bg-white focus:ring-4 focus:ring-katen-primary/10 sm:text-3xl'
                   value={form.title}
                   onChange={(event) =>
-                    setForm({
-                      ...form,
-                      title: event.target.value,
-                    })
+                    setForm({ ...form, title: event.target.value })
                   }
                 />
-
-                <p className='text-right text-[9px] text-gray-300 mt-2'>
-                  {form.title.length}/180
-                </p>
               </div>
 
-              {/* Short description */}
               <div>
-                <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                  Short description
-                </label>
+                <div className='mb-2 flex items-center justify-between'>
+                  <label className='text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                    Short description
+                  </label>
+                  <span className='text-[11px] font-semibold text-katen-body'>
+                    {form.short_desc.length}/300
+                  </span>
+                </div>
 
                 <textarea
                   rows={3}
                   maxLength={300}
                   placeholder='Briefly explain what readers will learn...'
-                  className='w-full rounded-2xl border border-gray-100 bg-white px-6 py-5 outline-none focus:border-[#7678ed] focus:ring-2 focus:ring-[#7678ed]/10 transition-all font-serif italic text-lg resize-none placeholder:text-gray-300 text-[#1A1A1A]'
+                  className='w-full resize-none rounded-2xl border border-katen-border bg-bgPrimary px-5 py-4 font-serif text-base italic text-katen-navy outline-none transition-all placeholder:text-katen-body/60 focus:border-katen-primary focus:bg-white focus:ring-4 focus:ring-katen-primary/10'
                   value={form.short_desc}
                   onChange={(event) =>
-                    setForm({
-                      ...form,
-                      short_desc: event.target.value,
-                    })
+                    setForm({ ...form, short_desc: event.target.value })
                   }
                 />
+              </div>
+            </div>
 
-                <p className='text-right text-[9px] text-gray-300 mt-2'>
-                  {form.short_desc.length}/300
+            {/* Category & Tags Card */}
+            <div className='grid gap-6 rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card sm:p-7 md:grid-cols-2'>
+              <div>
+                <label className='mb-2 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                  Category
+                </label>
+
+                <div className='relative'>
+                  <select
+                    required
+                    value={form.categoryId}
+                    onChange={(event) =>
+                      setForm({ ...form, categoryId: event.target.value })
+                    }
+                    className='w-full appearance-none rounded-full border border-katen-border bg-bgPrimary px-5 py-3.5 pr-11 text-sm font-semibold text-katen-navy outline-none transition-all focus:border-katen-primary focus:bg-white focus:ring-4 focus:ring-katen-primary/10'
+                  >
+                    <option value=''>Select category</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.title}
+                      </option>
+                    ))}
+                  </select>
+
+                  <FiChevronDown className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-katen-body' />
+                </div>
+              </div>
+
+              <div>
+                <label className='mb-2 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                  Tags
+                </label>
+
+                <div className='relative'>
+                  <FiHash
+                    className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-katen-primary'
+                    size={15}
+                  />
+
+                  <input
+                    type='text'
+                    placeholder='Education, Programming, Study...'
+                    className='w-full rounded-full border border-katen-border bg-bgPrimary py-3.5 pl-11 pr-5 text-sm text-katen-navy outline-none transition-all placeholder:text-katen-body/60 focus:border-katen-primary focus:bg-white focus:ring-4 focus:ring-katen-primary/10'
+                    value={form.tags}
+                    onChange={(event) =>
+                      setForm({ ...form, tags: event.target.value })
+                    }
+                  />
+                </div>
+
+                <p className='mt-1.5 pl-2 text-[11px] text-katen-body'>
+                  Separate tags with commas
                 </p>
               </div>
+            </div>
 
-              {/* Category + Tags */}
-              <div className='grid md:grid-cols-2 gap-6'>
-                {/* Category */}
+            {/* Topics Card */}
+            <div className='rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card sm:p-7'>
+              <div className='mb-4 flex items-center justify-between'>
                 <div>
-                  <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                    Category
-                  </label>
-
-                  <div className='relative'>
-                    <select
-                      required
-                      value={form.categoryId}
-                      onChange={(event) =>
-                        setForm({
-                          ...form,
-                          categoryId: event.target.value,
-                        })
-                      }
-                      className='w-full rounded-2xl border border-gray-100 bg-white px-6 py-5 appearance-none outline-none focus:border-[#7678ed] focus:ring-2 focus:ring-[#7678ed]/10 transition-all text-sm text-[#1A1A1A]'
-                    >
-                      <option value=''>Select category</option>
-
-                      {categories.map((category) => (
-                        <option key={category.id} value={category.id}>
-                          {category.title}
-                        </option>
-                      ))}
-                    </select>
-
-                    <FiChevronDown className='absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none' />
-                  </div>
-                </div>
-
-                {/* Tags */}
-                <div>
-                  <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                    Tags
-                  </label>
-
-                  <div className='relative'>
-                    <FiHash
-                      className='absolute left-5 top-1/2 -translate-y-1/2 text-gray-300'
-                      size={15}
-                    />
-
-                    <input
-                      type='text'
-                      placeholder='Education, Programming, Study...'
-                      className='w-full rounded-2xl border border-gray-100 bg-white pl-12 pr-6 py-5 outline-none focus:border-[#7678ed] focus:ring-2 focus:ring-[#7678ed]/10 transition-all text-sm placeholder:text-gray-300 text-[#1A1A1A]'
-                      value={form.tags}
-                      onChange={(event) =>
-                        setForm({
-                          ...form,
-                          tags: event.target.value,
-                        })
-                      }
-                    />
-                  </div>
-
-                  <p className='text-[9px] text-gray-300 mt-2 ml-1'>
-                    Separate tags with commas
-                  </p>
-                </div>
-              </div>
-
-              {/* Topics */}
-              <div>
-                <div className='flex items-center justify-between mb-3 ml-1'>
-                  <label className='text-[9px] font-black uppercase tracking-[0.25em] text-gray-400'>
+                  <label className='text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
                     Topics
                   </label>
-
-                  <span className='text-[9px] text-gray-300'>
-                    {form.topicIds.length} selected
-                  </span>
+                  <p className='mt-1 text-xs text-katen-body'>
+                    Help readers discover your article in personalized feeds.
+                  </p>
                 </div>
 
-                {topics.length === 0 ? (
-                  <div className='rounded-2xl border border-dashed border-gray-200 bg-white p-6 text-center'>
-                    <p className='text-xs text-gray-400'>
-                      No topics are available yet.
-                    </p>
-                  </div>
-                ) : (
-                  <div className='flex flex-wrap gap-2'>
-                    {topics.map((topic) => {
-                      const selected = form.topicIds.includes(topic.id)
-
-                      return (
-                        <button
-                          key={topic.id}
-                          type='button'
-                          onClick={() => toggleTopic(topic.id)}
-                          className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold border transition-all ${
-                            selected
-                              ? 'bg-[#3d348b] border-[#3d348b] text-white shadow-sm'
-                              : 'bg-white border-gray-200 text-gray-500 hover:border-[#7678ed] hover:text-[#3d348b]'
-                          }`}
-                        >
-                          {selected && <FiCheck size={13} />}
-
-                          {topic.name}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-
-                <p className='text-[9px] text-gray-300 mt-3 ml-1'>
-                  Topics help readers discover your article through personalized
-                  feeds.
-                </p>
+                <span className='rounded-full bg-katen-surface px-3 py-1 text-xs font-bold text-katen-primary'>
+                  {form.topicIds.length} selected
+                </span>
               </div>
 
-              {/* Continue */}
-              <div className='flex justify-end pt-4'>
-                <button
-                  type='button'
-                  onClick={continueToEditor}
-                  className='group relative flex items-center gap-3 rounded-2xl bg-[#3d348b] px-8 md:px-10 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-white overflow-hidden transition-all hover:bg-[#30286f] active:scale-[0.98]'
-                >
-                  <span className='relative z-10'>Continue to content</span>
+              {topics.length === 0 ? (
+                <div className='rounded-xl border border-dashed border-katen-border bg-katen-surface/40 p-6 text-center'>
+                  <p className='text-xs text-katen-body'>
+                    No topics are available yet.
+                  </p>
+                </div>
+              ) : (
+                <div className='flex flex-wrap gap-2'>
+                  {topics.map((topic) => {
+                    const selected = form.topicIds.includes(topic.id)
 
-                  <FiSend size={13} className='relative z-10' />
-                </button>
-              </div>
+                    return (
+                      <button
+                        key={topic.id}
+                        type='button'
+                        onClick={() => toggleTopic(topic.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-200 active:scale-95 ${
+                          selected
+                            ? 'border-transparent bg-katen-gradient text-white shadow-katen-btn'
+                            : 'border-katen-border bg-white text-katen-navy hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary'
+                        }`}
+                      >
+                        {selected && <FiCheck size={13} />}
+                        {topic.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Continue */}
+            <div className='flex justify-end pt-2'>
+              <button
+                type='button'
+                onClick={continueToEditor}
+                className='group inline-flex items-center gap-2.5 rounded-full bg-katen-gradient px-8 py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95'
+              >
+                <span>Continue to content</span>
+                <FiArrowRight
+                  size={14}
+                  className='transition-transform duration-200 group-hover:translate-x-0.5'
+                />
+              </button>
             </div>
           </div>
         )}
 
         {/* ───────────────────────── STEP 2 ───────────────────────── */}
         {step === 2 && (
-          <div className='pt-28 pb-20'>
-            <div className='max-w-5xl mx-auto px-5 md:px-8 space-y-8'>
-              {/* Article summary */}
-              <div className='pb-8 border-b border-gray-100'>
-                <p className='text-[9px] font-black uppercase tracking-[0.4em] text-[#3d348b] mb-2'>
-                  Writing article
-                </p>
+          <div className='space-y-7'>
+            {/* Article Summary Banner */}
+            <div className='overflow-hidden rounded-2xl border border-katen-border bg-white shadow-katen-card'>
+              <div className='h-1.5 w-full bg-katen-gradient' />
+              <div className='p-6 sm:p-7'>
+                <div className='flex flex-wrap items-center gap-2'>
+                  <span className='rounded-full bg-katen-surface px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-katen-primary'>
+                    Writing article
+                  </span>
+                  {selectedCategory && (
+                    <span className='rounded-full bg-katen-gradient px-3 py-1 text-[10px] font-bold text-white'>
+                      {selectedCategory.title}
+                    </span>
+                  )}
+                </div>
 
-                <h2 className='text-2xl md:text-3xl font-serif font-bold text-[#1A1A1A]'>
+                <h2 className='mt-3 font-serif text-2xl font-bold text-katen-navy sm:text-3xl'>
                   {form.title || 'Untitled article'}
                 </h2>
 
                 {form.short_desc && (
-                  <p className='mt-2 text-sm text-gray-400 max-w-2xl'>
+                  <p className='mt-2 max-w-2xl text-sm leading-relaxed text-katen-body'>
                     {form.short_desc}
                   </p>
                 )}
 
-                {/* Selected topics */}
                 {form.topicIds.length > 0 && (
-                  <div className='flex flex-wrap gap-2 mt-5'>
+                  <div className='mt-4 flex flex-wrap gap-2'>
                     {form.topicIds.map((topicId) => {
                       const topic = topics.find((item) => item.id === topicId)
-
                       if (!topic) return null
 
                       return (
                         <span
                           key={topic.id}
-                          className='px-3 py-1.5 rounded-full bg-[#3d348b]/5 text-[#3d348b] text-[10px] font-bold'
+                          className='rounded-full border border-katen-border bg-katen-surface px-3 py-1 text-[11px] font-bold text-katen-primary'
                         >
-                          {topic.name}
+                          #{topic.name}
                         </span>
                       )
                     })}
                   </div>
                 )}
               </div>
+            </div>
 
-              {/* Editor */}
-              <div>
-                <label className='block text-[9px] font-black uppercase tracking-[0.25em] text-gray-400 mb-3 ml-1'>
-                  Article content
-                </label>
+            {/* Editor Card */}
+            <div className='rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card sm:p-7'>
+              <label className='mb-3 block text-[11px] font-extrabold uppercase tracking-[0.18em] text-katen-navy'>
+                Article content
+              </label>
 
-                <RichTextEditor
-                  value={form.long_desc}
-                  onChange={(content) =>
-                    setForm({
-                      ...form,
-                      long_desc: content,
-                    })
-                  }
-                />
-              </div>
+              <RichTextEditor
+                value={form.long_desc}
+                onChange={(content) => setForm({ ...form, long_desc: content })}
+              />
+            </div>
 
-              {/* Actions */}
-              <div className='flex items-center justify-between pt-6 border-t border-gray-100'>
-                <button
-                  type='button'
-                  onClick={() => setStep(1)}
-                  className='flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-[#3d348b] transition-colors'
-                >
-                  <FiArrowLeft size={13} />
-                  Back to details
-                </button>
+            {/* Actions */}
+            <div className='flex flex-col-reverse gap-4 border-t border-katen-border pt-6 sm:flex-row sm:items-center sm:justify-between'>
+              <button
+                type='button'
+                onClick={() => setStep(1)}
+                className='inline-flex items-center justify-center gap-2 rounded-full border border-katen-border bg-white px-5 py-3 text-xs font-extrabold uppercase tracking-[0.16em] text-katen-navy transition-colors hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary'
+              >
+                <FiArrowLeft size={14} />
+                Back to details
+              </button>
 
-                <button
-                  type='submit'
-                  disabled={loading}
-                  className='flex items-center gap-3 rounded-2xl bg-[#3d348b] px-8 md:px-10 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-white transition-all hover:bg-[#30286f] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed'
-                >
-                  {loading ? (
-                    <>
-                      <FiLoader size={14} className='animate-spin' />
-                      Publishing...
-                    </>
-                  ) : (
-                    <>
-                      <span>Publish article</span>
-                      <FiSend size={13} />
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type='submit'
+                disabled={loading}
+                className='inline-flex items-center justify-center gap-2.5 rounded-full bg-katen-gradient px-8 py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-60'
+              >
+                {loading ? (
+                  <>
+                    <FiLoader size={15} className='animate-spin' />
+                    Publishing...
+                  </>
+                ) : (
+                  <>
+                    <span>Publish article</span>
+                    <FiSend size={14} />
+                  </>
+                )}
+              </button>
             </div>
           </div>
         )}

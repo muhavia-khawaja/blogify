@@ -18,10 +18,6 @@ function escapeHtml(value: string | null | undefined): string {
 
 export async function POST(req: Request) {
   try {
-    
-    
-    
-
     const body = await req.json()
 
     const articleIds: string[] = Array.isArray(body.articleIds)

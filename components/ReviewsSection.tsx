@@ -58,12 +58,34 @@ type ReviewItemProps = {
   onSubmitReply: (event: FormEvent<HTMLFormElement>, parentId: string) => void
 }
 
+function WaveAccent({ centered = false }: { centered?: boolean }) {
+  return (
+    <svg
+      width='44'
+      height='8'
+      viewBox='0 0 44 8'
+      fill='none'
+      aria-hidden='true'
+      className={`mt-1.5 text-katen-primary ${centered ? 'mx-auto' : ''}`}
+    >
+      <path
+        d='M1 6.5C4.5 1.5 8 1.5 11.5 6.5C15 1.5 18.5 1.5 22 6.5C25.5 1.5 29 1.5 32.5 6.5C36 1.5 39.5 1.5 43 6.5'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+      />
+    </svg>
+  )
+}
+
 function getInitial(name: string) {
   return name?.trim()?.charAt(0)?.toUpperCase() || '?'
 }
 
 function formatDate(date: string | Date) {
-  return new Date(date).toLocaleDateString('en-US', {
+  const parsed = new Date(date)
+  if (Number.isNaN(parsed.getTime())) return 'Recent'
+  return parsed.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -95,10 +117,8 @@ function buildTree(reviews: Review[]) {
       if (!parent.replies) {
         parent.replies = []
       }
-
       parent.replies.push(current)
     } else {
-      // Safety fallback if parent was deleted
       roots.push(current)
     }
   })
@@ -118,33 +138,17 @@ function RatingStars({
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
-          className={
-            size === 'md'
-              ? `h-4 w-4 ${
-                  star <= rating
-                    ? 'fill-[#f7b801] text-[#f18701]'
-                    : 'text-gray-200'
-                }`
-              : `h-3.5 w-3.5 ${
-                  star <= rating
-                    ? 'fill-[#f7b801] text-[#f18701]'
-                    : 'text-gray-200'
-                }`
-          }
+          className={`${size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5'} transition-transform duration-200 ${
+            star <= rating
+              ? 'fill-katen-primary text-katen-primary'
+              : 'text-katen-border'
+          }`}
         />
       ))}
     </div>
   )
 }
 
-/**
- * IMPORTANT:
- * This component is intentionally OUTSIDE ReviewsSection.
- *
- * Previously ReviewItem was declared inside ReviewsSection.
- * Every keystroke updated the parent state, causing React to
- * recreate ReviewItem and the input lost focus.
- */
 function ReviewItem({
   review,
   depth = 0,
@@ -165,144 +169,98 @@ function ReviewItem({
 
   return (
     <article className='relative'>
-      {/* Review card */}
       <div
-        className={`
-          group relative overflow-hidden rounded-2xl border
-          border-gray-200/80 bg-white
-          shadow-[0_2px_12px_rgba(0,0,0,0.025)]
-          transition-all duration-300
-          hover:border-[#7678ed]/30
-          hover:shadow-[0_10px_35px_rgba(61,52,139,0.07)]
-          ${depth > 0 ? 'mt-3' : ''}
-        `}
+        className={`group relative overflow-hidden rounded-2xl border border-katen-border bg-white shadow-katen-card transition-all duration-300 hover:-translate-y-0.5 hover:border-katen-primary/35 hover:shadow-xl ${
+          depth > 0 ? 'mt-3' : ''
+        }`}
       >
-        {/* Subtle top accent */}
         <div
-          className={`
-            absolute left-0 top-0 h-full w-0.5
-            ${depth === 0 ? 'bg-[#3d348b]' : 'bg-[#7678ed]/40'}
-          `}
+          className={`absolute left-0 top-0 h-full w-1 transition-all duration-300 group-hover:w-1.5 ${
+            depth === 0 ? 'bg-katen-gradient' : 'bg-katen-secondary/70'
+          }`}
         />
 
         <div className='p-5 sm:p-6'>
-          {/* Header */}
-          <div className='flex items-start justify-between gap-4'>
+          <div className='flex flex-wrap items-start justify-between gap-4'>
             <div className='flex min-w-0 items-center gap-3'>
-              {/* Avatar */}
-              <div
-                className='flex h-11 w-11 shrink-0 items-center justify-center
-                  rounded-full bg-gradient-to-br from-[#3d348b]
-                  to-[#7678ed] text-sm font-black text-white
-                  shadow-sm'
-              >
+              <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-katen-gradient text-sm font-extrabold text-white shadow-katen-btn transition-transform duration-300 group-hover:scale-105'>
                 {getInitial(review.name)}
               </div>
 
               <div className='min-w-0'>
                 <div className='flex flex-wrap items-center gap-2'>
-                  <h3 className='truncate text-sm font-extrabold text-gray-950 sm:text-[15px]'>
+                  <h3 className='truncate text-sm font-extrabold text-katen-navy sm:text-[15px]'>
                     {review.name}
                   </h3>
 
-                  <span
-                    className='inline-flex items-center gap-1 rounded-full
-                      bg-emerald-50 px-2 py-0.5 text-[10px]
-                      font-bold text-emerald-700'
-                  >
+                  <span className='inline-flex items-center gap-1 rounded-full bg-katen-surface px-2.5 py-0.5 text-[10px] font-semibold text-katen-primary'>
                     <CheckCircle2 className='h-3 w-3' />
                     Reader
                   </span>
                 </div>
 
-                <div className='mt-1 flex items-center gap-1.5 text-[11px] text-gray-400'>
+                <div className='mt-1 flex items-center gap-1.5 text-[11px] text-katen-body'>
                   <Clock3 className='h-3 w-3' />
                   {formatDate(review.createdAt)}
                 </div>
               </div>
             </div>
 
-            {/* Rating */}
             {hasRating && (
-              <div
-                className='flex shrink-0 items-center gap-1.5
-                  rounded-full border border-[#f7b801]/20
-                  bg-[#f7b801]/8 px-2.5 py-1.5'
-              >
+              <div className='flex shrink-0 items-center gap-1.5 rounded-full border border-katen-border bg-katen-surface px-3 py-1.5'>
                 <RatingStars rating={review.rating!} />
-
-                <span className='text-xs font-extrabold text-gray-700'>
+                <span className='text-xs font-extrabold text-katen-navy'>
                   {review.rating}.0
                 </span>
               </div>
             )}
           </div>
 
-          {/* Content */}
-          <div className='mt-5'>
-            <div className='relative rounded-xl bg-gray-50/80 px-4 py-4'>
-              <span
-                className='absolute -left-1 -top-4 font-serif
-                  text-4xl font-black text-[#7678ed]/20'
-              >
-                “
-              </span>
-
-              <p className='text-sm leading-7 text-gray-600'>
+          <div className='mt-4'>
+            <div className='relative rounded-xl border border-katen-border/70 bg-katen-surface/60 px-4 py-4'>
+              <p className='text-sm leading-relaxed text-katen-navy/90'>
                 {review.content}
               </p>
             </div>
           </div>
 
-          {/* Actions */}
           <div className='mt-4 flex items-center'>
             <button
               type='button'
               onClick={() =>
                 isReplying ? onCancelReply() : onStartReply(review.id)
               }
-              className='inline-flex items-center gap-2 rounded-lg
-                px-3 py-2 text-xs font-bold text-[#3d348b]
-                transition-all hover:bg-[#3d348b]/6'
+              className='group/btn inline-flex items-center gap-2 rounded-full border border-katen-border bg-white px-3.5 py-1.5 text-xs font-bold text-katen-navy transition-all duration-200 hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary active:scale-95'
             >
               {isReplying ? (
                 <>
-                  <X className='h-3.5 w-3.5' />
+                  <X className='h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:rotate-90' />
                   Cancel
                 </>
               ) : (
                 <>
-                  <Reply className='h-3.5 w-3.5' />
+                  <Reply className='h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:-translate-x-0.5' />
                   Reply
                 </>
               )}
             </button>
           </div>
 
-          {/* Reply form */}
           {isReplying && (
             <form
               onSubmit={(event) => onSubmitReply(event, review.id)}
-              className='mt-4 overflow-hidden rounded-2xl
-                border border-[#7678ed]/15
-                bg-gradient-to-br from-[#7678ed]/6
-                to-[#3d348b]/4'
+              className='mt-4 overflow-hidden rounded-2xl border border-katen-border bg-katen-surface/70 transition-all duration-300'
             >
-              {/* Form heading */}
-              <div className='border-b border-[#7678ed]/10 px-4 py-3.5 sm:px-5'>
-                <div className='flex items-center gap-2'>
-                  <div
-                    className='flex h-8 w-8 items-center justify-center
-                      rounded-lg bg-[#3d348b]/10'
-                  >
-                    <Reply className='h-4 w-4 text-[#3d348b]' />
+              <div className='border-b border-katen-border bg-white px-4 py-3.5 sm:px-5'>
+                <div className='flex items-center gap-2.5'>
+                  <div className='flex h-8 w-8 items-center justify-center rounded-full bg-katen-gradient text-white shadow-katen-btn'>
+                    <Reply className='h-4 w-4' />
                   </div>
-
                   <div>
-                    <p className='text-sm font-extrabold text-gray-900'>
+                    <p className='text-sm font-extrabold text-katen-navy'>
                       Reply to {review.name}
                     </p>
-                    <p className='text-[11px] text-gray-500'>
+                    <p className='text-[11px] text-katen-body'>
                       Join the conversation
                     </p>
                   </div>
@@ -310,15 +268,9 @@ function ReviewItem({
               </div>
 
               <div className='p-4 sm:p-5'>
-                {/* Name + Email */}
                 <div className='grid gap-3 sm:grid-cols-2'>
                   <div className='relative'>
-                    <User
-                      className='pointer-events-none absolute
-                        left-3.5 top-1/2 h-4 w-4
-                        -translate-y-1/2 text-gray-400'
-                    />
-
+                    <User className='pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-katen-body' />
                     <input
                       type='text'
                       value={replyName}
@@ -327,25 +279,13 @@ function ReviewItem({
                       }
                       placeholder='Your name'
                       autoComplete='name'
-                      className='w-full rounded-xl border
-                        border-gray-200 bg-white py-3
-                        pl-10 pr-4 text-sm text-gray-900
-                        outline-none transition
-                        placeholder:text-gray-400
-                        focus:border-[#7678ed]
-                        focus:ring-4
-                        focus:ring-[#7678ed]/10'
+                      className='w-full rounded-full border border-katen-border bg-white py-2.5 pl-10 pr-4 text-sm text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                       required
                     />
                   </div>
 
                   <div className='relative'>
-                    <Mail
-                      className='pointer-events-none absolute
-                        left-3.5 top-1/2 h-4 w-4
-                        -translate-y-1/2 text-gray-400'
-                    />
-
+                    <Mail className='pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-katen-body' />
                     <input
                       type='email'
                       value={replyEmail}
@@ -354,20 +294,12 @@ function ReviewItem({
                       }
                       placeholder='Your email'
                       autoComplete='email'
-                      className='w-full rounded-xl border
-                        border-gray-200 bg-white py-3
-                        pl-10 pr-4 text-sm text-gray-900
-                        outline-none transition
-                        placeholder:text-gray-400
-                        focus:border-[#7678ed]
-                        focus:ring-4
-                        focus:ring-[#7678ed]/10'
+                      className='w-full rounded-full border border-katen-border bg-white py-2.5 pl-10 pr-4 text-sm text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                       required
                     />
                   </div>
                 </div>
 
-                {/* Reply textarea */}
                 <div className='mt-3'>
                   <textarea
                     value={replyContent}
@@ -376,40 +308,22 @@ function ReviewItem({
                     }
                     placeholder='Write your reply...'
                     rows={4}
-                    className='w-full resize-y rounded-xl border
-                      border-gray-200 bg-white px-4 py-3
-                      text-sm leading-6 text-gray-900
-                      outline-none transition
-                      placeholder:text-gray-400
-                      focus:border-[#7678ed]
-                      focus:ring-4
-                      focus:ring-[#7678ed]/10'
+                    className='w-full resize-y rounded-2xl border border-katen-border bg-white px-4 py-3 text-sm leading-6 text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                     required
                   />
                 </div>
 
-                {/* Submit */}
-                <div className='mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-                  <p className='text-[11px] text-gray-400'>
+                <div className='mt-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+                  <p className='text-[11px] text-katen-body'>
                     Your email will not be displayed publicly.
                   </p>
 
                   <button
                     type='submit'
                     disabled={submitting}
-                    className='inline-flex items-center
-                      justify-center gap-2 rounded-xl
-                      bg-[#3d348b] px-5 py-3 text-xs
-                      font-extrabold text-white
-                      shadow-sm transition-all
-                      hover:-translate-y-0.5
-                      hover:bg-[#302a70]
-                      hover:shadow-md
-                      disabled:cursor-not-allowed
-                      disabled:opacity-60'
+                    className='inline-flex items-center justify-center gap-2 rounded-full bg-katen-gradient px-5 py-2.5 text-xs font-extrabold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-60'
                   >
                     <Send className='h-3.5 w-3.5' />
-
                     {submitting ? 'Sending...' : 'Post Reply'}
                   </button>
                 </div>
@@ -419,15 +333,8 @@ function ReviewItem({
         </div>
       </div>
 
-      {/* Nested replies */}
       {review.replies && review.replies.length > 0 && (
-        <div
-          className={`
-              relative mt-3 space-y-3
-              border-l-2 border-[#7678ed]/15
-              pl-3 sm:pl-6
-            `}
-        >
+        <div className='relative mt-3 space-y-3 border-l-2 border-katen-primary/25 pl-3 sm:pl-6'>
           {review.replies.map((reply) => (
             <ReviewItem
               key={reply.id}
@@ -458,7 +365,6 @@ export default function ReviewsSection({
   createReview,
 }: ReviewsSectionProps) {
   const [showAll, setShowAll] = useState(false)
-
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
 
   const [name, setName] = useState('')
@@ -471,9 +377,7 @@ export default function ReviewsSection({
   const [replyContent, setReplyContent] = useState('')
 
   const [hoverRating, setHoverRating] = useState(0)
-
   const [submitting, setSubmitting] = useState(false)
-
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -486,7 +390,6 @@ export default function ReviewsSection({
 
   const averageRating = useMemo(() => {
     if (!ratedReviews.length) return 0
-
     return (
       ratedReviews.reduce((total, review) => total + (review.rating || 0), 0) /
       ratedReviews.length
@@ -524,12 +427,8 @@ export default function ReviewsSection({
 
       setContent('')
       setRating(5)
-
       setSuccess('Your review has been submitted successfully.')
-
-      setTimeout(() => {
-        setSuccess('')
-      }, 4000)
+      setTimeout(() => setSuccess(''), 4000)
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -569,12 +468,8 @@ export default function ReviewsSection({
 
       setReplyContent('')
       setReplyingTo(null)
-
       setSuccess('Your reply has been submitted successfully.')
-
-      setTimeout(() => {
-        setSuccess('')
-      }, 4000)
+      setTimeout(() => setSuccess(''), 4000)
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -609,16 +504,16 @@ export default function ReviewsSection({
             onClick={() => interactive && setRating(star)}
             className={
               interactive
-                ? 'rounded-md p-0.5 transition-transform hover:scale-110'
+                ? 'rounded-full p-1 transition-all duration-200 hover:scale-115 active:scale-95'
                 : 'cursor-default'
             }
             aria-label={interactive ? `Rate ${star} out of 5` : undefined}
           >
             <Star
-              className={`h-5 w-5 ${
+              className={`h-5 w-5 transition-colors duration-200 ${
                 star <= currentValue
-                  ? 'fill-[#f7b801] text-[#f18701]'
-                  : 'text-gray-200'
+                  ? 'fill-katen-primary text-katen-primary'
+                  : 'text-katen-border'
               }`}
             />
           </button>
@@ -630,58 +525,43 @@ export default function ReviewsSection({
   return (
     <section
       id='reviews'
-      className='relative mt-20 border-t border-gray-200 pt-12 sm:mt-24 sm:pt-16'
+      className='relative mt-14 border-t border-katen-border pt-10 sm:mt-16 sm:pt-12'
     >
-      {/* Decorative background */}
-      <div
-        className='pointer-events-none absolute left-1/2 top-20
-          h-40 w-40 -translate-x-1/2 rounded-full
-          bg-[#7678ed]/5 blur-3xl'
-      />
-
       <div className='relative'>
-        {/* Section heading */}
         <div className='flex flex-col justify-between gap-6 sm:flex-row sm:items-end'>
           <div>
-            <div className='mb-3 inline-flex items-center gap-2 rounded-full bg-[#3d348b]/6 px-3 py-1.5'>
-              <MessageCircle className='h-3.5 w-3.5 text-[#7678ed]' />
-
-              <span className='text-[10px] font-black uppercase tracking-[0.18em] text-[#3d348b]'>
+            <div className='mb-3 inline-flex items-center gap-2 rounded-full bg-katen-surface px-3.5 py-1.5 text-katen-primary'>
+              <MessageCircle className='h-3.5 w-3.5' />
+              <span className='text-[10px] font-extrabold uppercase tracking-[0.18em]'>
                 Community
               </span>
             </div>
 
-            <h2 className='text-3xl font-black tracking-tight text-gray-950 sm:text-4xl'>
+            <h2 className='text-2xl font-extrabold tracking-tight text-katen-navy sm:text-3xl'>
               Reader Reviews
             </h2>
+            <WaveAccent />
 
-            <p className='mt-2 max-w-xl text-sm leading-6 text-gray-500'>
+            <p className='mt-3 max-w-xl text-sm leading-relaxed text-katen-body'>
               See what other readers think and join the conversation.
             </p>
           </div>
 
-          {/* Rating summary */}
           {ratedReviews.length > 0 && (
-            <div
-              className='flex w-fit items-center gap-3
-                rounded-2xl border border-[#f7b801]/20
-                bg-white px-4 py-3
-                shadow-[0_5px_25px_rgba(247,184,1,0.08)]'
-            >
-              <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7b801]/10'>
-                <Star className='h-5 w-5 fill-[#f7b801] text-[#f18701]' />
+            <div className='flex w-fit items-center gap-3 rounded-2xl border border-katen-border bg-white px-4 py-3 shadow-katen-card transition-all duration-300 hover:border-katen-primary/35'>
+              <div className='flex h-10 w-10 items-center justify-center rounded-full bg-katen-surface text-katen-primary'>
+                <Star className='h-5 w-5 fill-katen-primary' />
               </div>
 
               <div>
                 <div className='flex items-center gap-2'>
-                  <span className='text-lg font-black text-gray-950'>
+                  <span className='text-lg font-extrabold text-katen-navy'>
                     {averageRating.toFixed(1)}
                   </span>
-
                   <RatingStars rating={Math.round(averageRating)} size='md' />
                 </div>
 
-                <p className='text-[10px] font-semibold text-gray-400'>
+                <p className='text-[10px] font-semibold text-katen-body'>
                   Based on {ratedReviews.length}{' '}
                   {ratedReviews.length === 1 ? 'review' : 'reviews'}
                 </p>
@@ -690,33 +570,22 @@ export default function ReviewsSection({
           )}
         </div>
 
-        {/* Messages */}
         {error && (
-          <div
-            className='mt-6 flex items-start gap-3
-              rounded-xl border border-red-200
-              bg-red-50 px-4 py-3 text-sm text-red-700'
-          >
+          <div className='mt-6 flex items-start gap-3 rounded-2xl border border-katen-primary/35 bg-katen-surface px-4 py-3 text-sm text-katen-primary'>
             <X className='mt-0.5 h-4 w-4 shrink-0' />
             <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div
-            className='mt-6 flex items-start gap-3
-              rounded-xl border border-emerald-200
-              bg-emerald-50 px-4 py-3 text-sm
-              text-emerald-700'
-          >
-            <CheckCircle2 className='mt-0.5 h-4 w-4 shrink-0' />
+          <div className='mt-6 flex items-start gap-3 rounded-2xl border border-katen-border bg-white px-4 py-3 text-sm font-medium text-katen-navy shadow-katen-card'>
+            <CheckCircle2 className='mt-0.5 h-4 w-4 shrink-0 text-katen-primary' />
             <span>{success}</span>
           </div>
         )}
 
-        {/* Reviews */}
         {reviews.length > 0 ? (
-          <div className='mt-9 space-y-4'>
+          <div className='mt-8 space-y-4'>
             {displayedReviews.map((review) => (
               <ReviewItem
                 key={review.id}
@@ -735,20 +604,12 @@ export default function ReviewsSection({
               />
             ))}
 
-            {/* View all */}
             {reviewTree.length > 3 && (
               <div className='pt-3 text-center'>
                 <button
                   type='button'
                   onClick={() => setShowAll((value) => !value)}
-                  className='inline-flex items-center
-                    rounded-xl border border-gray-200
-                    bg-white px-5 py-2.5 text-sm
-                    font-bold text-[#3d348b]
-                    shadow-sm transition-all
-                    hover:border-[#7678ed]/40
-                    hover:bg-[#3d348b]/5
-                    hover:shadow-md'
+                  className='inline-flex items-center rounded-full border border-katen-border bg-white px-6 py-2.5 text-sm font-bold text-katen-navy shadow-katen-card transition-all duration-200 hover:-translate-y-0.5 hover:border-katen-primary/40 hover:text-katen-primary active:scale-95'
                 >
                   {showAll
                     ? 'Show fewer reviews'
@@ -758,58 +619,39 @@ export default function ReviewsSection({
             )}
           </div>
         ) : (
-          <div
-            className='mt-9 overflow-hidden rounded-2xl
-              border border-dashed border-gray-300
-              bg-gradient-to-br from-white to-gray-50
-              px-6 py-14 text-center'
-          >
-            <div
-              className='mx-auto flex h-14 w-14
-                items-center justify-center rounded-2xl
-                bg-[#3d348b]/8'
-            >
-              <MessageCircle className='h-6 w-6 text-[#3d348b]' />
+          <div className='mt-8 overflow-hidden rounded-2xl border border-dashed border-katen-border bg-white px-6 py-14 text-center shadow-katen-card'>
+            <div className='mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-katen-gradient text-white shadow-katen-btn'>
+              <MessageCircle className='h-6 w-6' />
             </div>
 
-            <h3 className='mt-5 text-lg font-black text-gray-900'>
+            <h3 className='mt-5 text-lg font-extrabold text-katen-navy'>
               No reviews yet
             </h3>
+            <WaveAccent centered />
 
-            <p className='mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500'>
+            <p className='mx-auto mt-3 max-w-sm text-sm leading-relaxed text-katen-body'>
               Be the first reader to share your thoughts about this article.
             </p>
           </div>
         )}
 
-        {/* New review */}
-        <div
-          className='relative mt-12 overflow-hidden
-            rounded-3xl border border-gray-200
-            bg-gradient-to-br from-white
-            via-white to-[#7678ed]/5
-            shadow-[0_10px_40px_rgba(61,52,139,0.06)]'
-        >
-          {/* Decorative header */}
-          <div className='h-1 bg-gradient-to-r from-[#3d348b] via-[#7678ed] to-[#f7b801]' />
+        <div className='relative mt-10 overflow-hidden rounded-2xl border border-katen-border bg-white shadow-katen-card'>
+          <div className='h-1 bg-katen-gradient' />
 
           <div className='p-5 sm:p-7'>
             <div className='mb-7'>
-              <div className='flex items-start gap-3'>
-                <div
-                  className='flex h-11 w-11 shrink-0
-                    items-center justify-center rounded-xl
-                    bg-[#3d348b]/8'
-                >
-                  <MessageCircle className='h-5 w-5 text-[#3d348b]' />
+              <div className='flex items-start gap-3.5'>
+                <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-katen-surface text-katen-primary'>
+                  <MessageCircle className='h-5 w-5' />
                 </div>
 
                 <div>
-                  <h3 className='text-xl font-black text-gray-950'>
+                  <h3 className='text-xl font-extrabold text-katen-navy'>
                     Share your thoughts
                   </h3>
+                  <WaveAccent />
 
-                  <p className='mt-1 text-sm leading-6 text-gray-500'>
+                  <p className='mt-2.5 text-sm leading-relaxed text-katen-body'>
                     Enjoyed the article? Tell other readers what you think.
                   </p>
                 </div>
@@ -817,101 +659,65 @@ export default function ReviewsSection({
             </div>
 
             <form onSubmit={handleCreateReview} className='space-y-5'>
-              {/* Name + email */}
               <div className='grid gap-4 sm:grid-cols-2'>
                 <div>
-                  <label className='mb-2 block text-xs font-extrabold text-gray-700'>
+                  <label className='mb-2 block text-xs font-extrabold text-katen-navy'>
                     Your name
                   </label>
 
                   <div className='relative'>
-                    <User
-                      className='pointer-events-none absolute
-                        left-3.5 top-1/2 h-4 w-4
-                        -translate-y-1/2 text-gray-400'
-                    />
-
+                    <User className='pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-katen-body' />
                     <input
                       type='text'
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       placeholder='Enter your name'
                       autoComplete='name'
-                      className='w-full rounded-xl border
-                        border-gray-200 bg-white py-3.5
-                        pl-10 pr-4 text-sm text-gray-900
-                        outline-none transition
-                        placeholder:text-gray-400
-                        focus:border-[#7678ed]
-                        focus:ring-4
-                        focus:ring-[#7678ed]/10'
+                      className='w-full rounded-full border border-katen-border bg-white py-3 pl-10 pr-4 text-sm text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className='mb-2 block text-xs font-extrabold text-gray-700'>
+                  <label className='mb-2 block text-xs font-extrabold text-katen-navy'>
                     Email address
                   </label>
 
                   <div className='relative'>
-                    <Mail
-                      className='pointer-events-none absolute
-                        left-3.5 top-1/2 h-4 w-4
-                        -translate-y-1/2 text-gray-400'
-                    />
-
+                    <Mail className='pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-katen-body' />
                     <input
                       type='email'
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder='you@example.com'
                       autoComplete='email'
-                      className='w-full rounded-xl border
-                        border-gray-200 bg-white py-3.5
-                        pl-10 pr-4 text-sm text-gray-900
-                        outline-none transition
-                        placeholder:text-gray-400
-                        focus:border-[#7678ed]
-                        focus:ring-4
-                        focus:ring-[#7678ed]/10'
+                      className='w-full rounded-full border border-katen-border bg-white py-3 pl-10 pr-4 text-sm text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                       required
                     />
                   </div>
 
-                  <p className='mt-1.5 text-[10px] text-gray-400'>
+                  <p className='mt-1.5 text-[11px] text-katen-body'>
                     Your email will remain private.
                   </p>
                 </div>
               </div>
 
-              {/* Rating */}
               <div>
-                <label className='mb-2 block text-xs font-extrabold text-gray-700'>
+                <label className='mb-2 block text-xs font-extrabold text-katen-navy'>
                   How would you rate this article?
                 </label>
 
-                <div
-                  className='flex w-fit items-center gap-3
-                    rounded-xl border border-gray-200
-                    bg-white px-3 py-2.5'
-                >
+                <div className='flex w-fit items-center gap-3 rounded-full border border-katen-border bg-katen-surface/60 px-4 py-2'>
                   {renderStars(rating, true)}
-
-                  <span
-                    className='border-l border-gray-200
-                      pl-3 text-xs font-extrabold
-                      text-gray-600'
-                  >
+                  <span className='border-l border-katen-border pl-3 text-xs font-extrabold text-katen-navy'>
                     {rating}/5
                   </span>
                 </div>
               </div>
 
-              {/* Content */}
               <div>
-                <label className='mb-2 block text-xs font-extrabold text-gray-700'>
+                <label className='mb-2 block text-xs font-extrabold text-katen-navy'>
                   Your review
                 </label>
 
@@ -920,25 +726,13 @@ export default function ReviewsSection({
                   onChange={(event) => setContent(event.target.value)}
                   placeholder='What did you think about this article?'
                   rows={5}
-                  className='w-full resize-y rounded-xl
-                    border border-gray-200 bg-white
-                    px-4 py-3.5 text-sm leading-7
-                    text-gray-900 outline-none transition
-                    placeholder:text-gray-400
-                    focus:border-[#7678ed]
-                    focus:ring-4
-                    focus:ring-[#7678ed]/10'
+                  className='w-full resize-y rounded-2xl border border-katen-border bg-white px-4 py-3.5 text-sm leading-relaxed text-katen-navy outline-none transition-all duration-200 placeholder:text-katen-body focus:border-katen-primary focus:ring-4 focus:ring-katen-primary/10'
                   required
                 />
               </div>
 
-              {/* Submit */}
-              <div
-                className='flex flex-col gap-4 border-t
-                  border-gray-100 pt-5 sm:flex-row
-                  sm:items-center sm:justify-between'
-              >
-                <p className='text-xs leading-5 text-gray-400'>
+              <div className='flex flex-col gap-4 border-t border-katen-border pt-5 sm:flex-row sm:items-center sm:justify-between'>
+                <p className='text-xs leading-5 text-katen-body'>
                   By submitting, you agree to keep the discussion respectful and
                   helpful.
                 </p>
@@ -946,20 +740,9 @@ export default function ReviewsSection({
                 <button
                   type='submit'
                   disabled={submitting}
-                  className='inline-flex items-center
-                    justify-center gap-2 rounded-xl
-                    bg-[#3d348b] px-6 py-3.5
-                    text-sm font-extrabold text-white
-                    shadow-[0_6px_20px_rgba(61,52,139,0.2)]
-                    transition-all
-                    hover:-translate-y-0.5
-                    hover:bg-[#302a70]
-                    hover:shadow-[0_10px_25px_rgba(61,52,139,0.25)]
-                    disabled:cursor-not-allowed
-                    disabled:opacity-60'
+                  className='inline-flex items-center justify-center gap-2 rounded-full bg-katen-gradient px-6 py-3 text-sm font-extrabold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-60'
                 >
                   <Send className='h-4 w-4' />
-
                   {submitting ? 'Submitting...' : 'Post Review'}
                 </button>
               </div>

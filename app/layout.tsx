@@ -20,8 +20,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang='en' className={`${inter.variable} ${lora.variable}`}>
-      <body>
+    <html
+      lang='en'
+      data-theme='katen'
+      className={`${inter.variable} ${lora.variable}`}
+    >
+      <body className='bg-white text-katen-navy antialiased'>
         <Script
           async
           src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7339717436236652'

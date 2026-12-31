@@ -4,7 +4,6 @@ import {
   Search,
   ShieldCheck,
   FileCheck2,
-  Smartphone,
   BarChart3,
   HelpCircle,
   ArrowRight,
@@ -12,6 +11,7 @@ import {
   GraduationCap,
   BookOpen,
   Download,
+  Sparkles,
 } from 'lucide-react'
 
 import ResultSearchPage from '@/components/ResultCard'
@@ -99,27 +99,48 @@ const faqs = [
   },
 ]
 
+function WaveAccent({ centered = false }: { centered?: boolean }) {
+  return (
+    <svg
+      width='44'
+      height='8'
+      viewBox='0 0 44 8'
+      fill='none'
+      aria-hidden='true'
+      className={`mt-2 text-katen-primary ${centered ? 'mx-auto' : ''}`}
+    >
+      <path
+        d='M1 6.5C4.5 1.5 8 1.5 11.5 6.5C15 1.5 18.5 1.5 22 6.5C25.5 1.5 29 1.5 32.5 6.5C36 1.5 39.5 1.5 43 6.5'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+      />
+    </svg>
+  )
+}
+
 export default function ResultsPage() {
   return (
-    <main className='min-h-screen bg-white text-slate-900'>
-      <section className='relative overflow-hidden bg-slate-950'>
-        <div className='absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,102,241,0.25),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(168,85,247,0.18),transparent_30%)]' />
+    <main className='min-h-screen bg-bgPrimary text-katen-navy antialiased'>
+      <section className='relative overflow-hidden border-b border-katen-border bg-white'>
+        <div className='h-1.5 w-full bg-katen-gradient' />
 
-        <div className='relative mx-auto max-w-7xl px-4 pb-20 pt-16 sm:px-6 sm:pt-20 lg:px-8 lg:pb-28'>
-          <div className='mx-auto max-w-4xl text-center'>
-            <div className='mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-xs font-bold text-indigo-100 backdrop-blur'>
-              <ShieldCheck className='h-4 w-4 text-emerald-400' />
+        <div className='mx-auto max-w-[1180px] px-4 pb-20 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16'>
+          <div className='mx-auto max-w-3xl text-center'>
+            <div className='inline-flex items-center gap-2 rounded-full bg-katen-surface px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-katen-primary ring-1 ring-katen-border'>
+              <ShieldCheck className='h-4 w-4' />
               AJK Board Result Portal
             </div>
 
-            <h1 className='text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl'>
-              Mirpur Board Result
-              <span className='block bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent'>
+            <h1 className='mt-5 text-4xl font-extrabold tracking-tight text-katen-navy sm:text-5xl lg:text-6xl'>
+              Mirpur Board Result{' '}
+              <span className='bg-katen-gradient bg-clip-text text-transparent'>
                 2026
               </span>
             </h1>
+            <WaveAccent centered />
 
-            <p className='mx-auto mt-6 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base'>
+            <p className='mx-auto mt-5 max-w-2xl text-sm leading-7 text-katen-body sm:text-base'>
               Check your result online using your roll number. View detailed
               subject marks, total marks, percentage and result status in one
               place.
@@ -128,7 +149,7 @@ export default function ResultsPage() {
             <div className='mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row'>
               <a
                 href='#result-search'
-                className='inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-indigo-950 shadow-xl transition hover:bg-indigo-50'
+                className='inline-flex items-center justify-center gap-2 rounded-full bg-katen-gradient px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95'
               >
                 <Search className='h-4 w-4' />
                 Check My Result
@@ -136,7 +157,7 @@ export default function ResultsPage() {
 
               <Link
                 href='/contact'
-                className='inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10'
+                className='inline-flex items-center justify-center gap-2 rounded-full border border-katen-border bg-white px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-katen-navy shadow-katen-card transition-all duration-200 hover:-translate-y-0.5 hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary'
               >
                 Need Help
                 <ArrowRight className='h-4 w-4' />
@@ -144,56 +165,67 @@ export default function ResultsPage() {
             </div>
           </div>
 
-          <div className='mx-auto mt-12 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3'>
-            <div className='rounded-2xl border border-white/10 bg-white/5 p-5 text-center backdrop-blur'>
-              <GraduationCap className='mx-auto h-6 w-6 text-indigo-300' />
-
-              <p className='mt-3 text-sm font-bold text-white'>Result</p>
-
-              <p className='mt-1 text-xs text-slate-400'>Annual Examination</p>
+          <div className='mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3'>
+            <div className='rounded-2xl border border-katen-border bg-bgPrimary p-5 text-center shadow-katen-card transition-colors hover:bg-katen-surface/70'>
+              <div className='mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-katen-primary ring-1 ring-katen-border'>
+                <GraduationCap className='h-5 w-5' />
+              </div>
+              <p className='mt-3 text-sm font-extrabold text-katen-navy'>
+                Result
+              </p>
+              <p className='mt-1 text-xs text-katen-body'>Annual Examination</p>
             </div>
 
-            <div className='rounded-2xl border border-white/10 bg-white/5 p-5 text-center backdrop-blur'>
-              <FileCheck2 className='mx-auto h-6 w-6 text-emerald-300' />
-
-              <p className='mt-3 text-sm font-bold text-white'>
+            <div className='rounded-2xl border border-katen-border bg-bgPrimary p-5 text-center shadow-katen-card transition-colors hover:bg-katen-surface/70'>
+              <div className='mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-katen-primary ring-1 ring-katen-border'>
+                <FileCheck2 className='h-5 w-5' />
+              </div>
+              <p className='mt-3 text-sm font-extrabold text-katen-navy'>
                 Detailed Marks
               </p>
-
-              <p className='mt-1 text-xs text-slate-400'>
+              <p className='mt-1 text-xs text-katen-body'>
                 Subject-wise breakdown
               </p>
             </div>
 
-            <div className='rounded-2xl border border-white/10 bg-white/5 p-5 text-center backdrop-blur'>
-              <BarChart3 className='mx-auto h-6 w-6 text-purple-300' />
-
-              <p className='mt-3 text-sm font-bold text-white'>Performance</p>
-
-              <p className='mt-1 text-xs text-slate-400'>
-                Percentage & overview
+            <div className='rounded-2xl border border-katen-border bg-bgPrimary p-5 text-center shadow-katen-card transition-colors hover:bg-katen-surface/70'>
+              <div className='mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-katen-primary ring-1 ring-katen-border'>
+                <BarChart3 className='h-5 w-5' />
+              </div>
+              <p className='mt-3 text-sm font-extrabold text-katen-navy'>
+                Performance
+              </p>
+              <p className='mt-1 text-xs text-katen-body'>
+                Percentage &amp; overview
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section id='result-search' className='relative -mt-8 sm:-mt-12'>
-        <ResultSearchPage />
+      <section
+        id='result-search'
+        className='relative z-10 mx-auto -mt-10 max-w-[1180px] px-4 sm:px-6 lg:px-8'
+      >
+        <div className='overflow-hidden rounded-3xl border border-katen-border bg-white shadow-katen-card'>
+          <ResultSearchPage />
+        </div>
       </section>
 
-      <section className='border-t border-slate-100 bg-slate-50 py-16 sm:py-20'>
-        <div className='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'>
+      <section className='py-16 sm:py-20'>
+        <div className='mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8'>
           <div className='mx-auto max-w-2xl text-center'>
-            <span className='text-xs font-black uppercase tracking-[0.2em] text-indigo-600'>
+            <span className='inline-flex items-center gap-1.5 rounded-full bg-katen-surface px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-katen-primary'>
+              <Sparkles className='h-3.5 w-3.5' />
               Everything you need
             </span>
 
-            <h2 className='mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl'>
+            <h2 className='mt-3 text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
               A simple way to view your result
             </h2>
+            <WaveAccent centered />
 
-            <p className='mt-4 text-sm leading-7 text-slate-500 sm:text-base'>
+            <p className='mt-4 text-sm leading-7 text-katen-body sm:text-base'>
               Search your result and get the important examination information
               in a clean, mobile-friendly result card.
             </p>
@@ -206,17 +238,17 @@ export default function ResultsPage() {
               return (
                 <div
                   key={feature.title}
-                  className='group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-200/50'
+                  className='group rounded-2xl border border-katen-border bg-white p-6 shadow-katen-card transition-all duration-200 hover:-translate-y-1 hover:border-katen-primary/40'
                 >
-                  <div className='flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 transition group-hover:bg-indigo-600 group-hover:text-white'>
-                    <Icon className='h-6 w-6' />
+                  <div className='flex h-12 w-12 items-center justify-center rounded-xl bg-katen-surface text-katen-primary transition-colors duration-200 group-hover:bg-katen-gradient group-hover:text-white'>
+                    <Icon className='h-5 w-5' />
                   </div>
 
-                  <h3 className='mt-5 text-base font-black text-slate-900'>
+                  <h3 className='mt-5 text-base font-extrabold text-katen-navy'>
                     {feature.title}
                   </h3>
 
-                  <p className='mt-2 text-sm leading-6 text-slate-500'>
+                  <p className='mt-2 text-sm leading-6 text-katen-body'>
                     {feature.description}
                   </p>
                 </div>
@@ -226,19 +258,20 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      <section className='bg-white py-16 sm:py-20'>
-        <div className='mx-auto max-w-6xl px-4 sm:px-6 lg:px-8'>
+      <section className='border-y border-katen-border bg-white py-16 sm:py-20'>
+        <div className='mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8'>
           <div className='grid items-center gap-12 lg:grid-cols-2'>
             <div>
-              <span className='text-xs font-black uppercase tracking-[0.2em] text-indigo-600'>
+              <span className='inline-flex rounded-full bg-katen-surface px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-katen-primary'>
                 How it works
               </span>
 
-              <h2 className='mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl'>
+              <h2 className='mt-3 text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
                 Check your result in three steps
               </h2>
+              <WaveAccent />
 
-              <p className='mt-5 text-sm leading-7 text-slate-500 sm:text-base'>
+              <p className='mt-4 text-sm leading-7 text-katen-body sm:text-base'>
                 You do not need to navigate through multiple pages. Enter your
                 roll number, search for the result and review the marks
                 displayed on your result card.
@@ -265,17 +298,20 @@ export default function ResultsPage() {
                       'View your subject marks, total, percentage and result status.',
                   },
                 ].map((step) => (
-                  <div key={step.number} className='flex gap-4'>
-                    <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-xs font-black text-white'>
+                  <div
+                    key={step.number}
+                    className='flex gap-4 rounded-2xl border border-katen-border bg-bgPrimary p-4'
+                  >
+                    <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-katen-gradient text-xs font-extrabold text-white shadow-katen-btn'>
                       {step.number}
                     </div>
 
                     <div>
-                      <h3 className='font-black text-slate-900'>
+                      <h3 className='font-extrabold text-katen-navy'>
                         {step.title}
                       </h3>
 
-                      <p className='mt-1 text-sm leading-6 text-slate-500'>
+                      <p className='mt-1 text-sm leading-6 text-katen-body'>
                         {step.description}
                       </p>
                     </div>
@@ -284,51 +320,54 @@ export default function ResultsPage() {
               </div>
             </div>
 
-            <div className='rounded-[2rem] border border-slate-200 bg-slate-50 p-5 shadow-inner sm:p-7'>
-              <div className='rounded-3xl bg-slate-950 p-6 text-white shadow-2xl'>
-                <div className='flex items-center justify-between'>
-                  <div className='flex items-center gap-3'>
-                    <div className='flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600'>
-                      <GraduationCap className='h-5 w-5' />
+            <div className='overflow-hidden rounded-3xl border border-katen-border bg-katen-surface p-5 shadow-katen-card sm:p-7'>
+              <div className='overflow-hidden rounded-2xl border border-katen-border bg-white shadow-katen-card'>
+                <div className='h-1.5 w-full bg-katen-gradient' />
+                <div className='p-6 text-katen-navy'>
+                  <div className='flex items-center justify-between'>
+                    <div className='flex items-center gap-3'>
+                      <div className='flex h-11 w-11 items-center justify-center rounded-xl bg-katen-gradient text-white shadow-katen-btn'>
+                        <GraduationCap className='h-5 w-5' />
+                      </div>
+
+                      <div>
+                        <p className='text-sm font-extrabold'>Result Card</p>
+                        <p className='text-xs text-katen-body'>SSC Part-II</p>
+                      </div>
                     </div>
 
-                    <div>
-                      <p className='text-sm font-black'>Result Card</p>
-
-                      <p className='text-xs text-slate-400'>SSC Part-II</p>
-                    </div>
+                    <CheckCircle2 className='h-6 w-6 text-katen-primary' />
                   </div>
 
-                  <CheckCircle2 className='h-6 w-6 text-emerald-400' />
-                </div>
-
-                <div className='mt-7 grid grid-cols-2 gap-3'>
-                  <div className='rounded-2xl bg-white/5 p-4'>
-                    <p className='text-[10px] uppercase tracking-wide text-slate-500'>
-                      Candidate
-                    </p>
-                    <div className='mt-2 h-3 w-3/4 rounded bg-white/20' />
-                  </div>
-
-                  <div className='rounded-2xl bg-white/5 p-4'>
-                    <p className='text-[10px] uppercase tracking-wide text-slate-500'>
-                      Roll Number
-                    </p>
-                    <div className='mt-2 h-3 w-2/3 rounded bg-white/20' />
-                  </div>
-                </div>
-
-                <div className='mt-3 rounded-2xl bg-white/5 p-4'>
-                  <div className='flex items-end justify-between'>
-                    <div>
-                      <p className='text-[10px] uppercase tracking-wide text-slate-500'>
-                        Percentage
+                  <div className='mt-6 grid grid-cols-2 gap-3'>
+                    <div className='rounded-xl border border-katen-border bg-bgPrimary p-4'>
+                      <p className='text-[10px] font-bold uppercase tracking-wider text-katen-body'>
+                        Candidate
                       </p>
-
-                      <p className='mt-1 text-3xl font-black'>85.40%</p>
+                      <div className='mt-2 h-3 w-3/4 rounded-full bg-katen-surface' />
                     </div>
 
-                    <BarChart3 className='h-8 w-8 text-indigo-400' />
+                    <div className='rounded-xl border border-katen-border bg-bgPrimary p-4'>
+                      <p className='text-[10px] font-bold uppercase tracking-wider text-katen-body'>
+                        Roll Number
+                      </p>
+                      <div className='mt-2 h-3 w-2/3 rounded-full bg-katen-surface' />
+                    </div>
+                  </div>
+
+                  <div className='mt-3 rounded-xl border border-katen-border bg-katen-surface/70 p-4'>
+                    <div className='flex items-end justify-between'>
+                      <div>
+                        <p className='text-[10px] font-bold uppercase tracking-wider text-katen-body'>
+                          Percentage
+                        </p>
+                        <p className='mt-1 text-3xl font-extrabold text-katen-navy'>
+                          85.40%
+                        </p>
+                      </div>
+
+                      <BarChart3 className='h-8 w-8 text-katen-primary' />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -337,17 +376,18 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      <section className='bg-slate-50 py-16 sm:py-20'>
+      <section className='py-16 sm:py-20'>
         <div className='mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8'>
-          <div className='mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600'>
-            <BookOpen className='h-7 w-7' />
+          <div className='mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-katen-surface text-katen-primary ring-1 ring-katen-border'>
+            <BookOpen className='h-6 w-6' />
           </div>
 
-          <h2 className='mt-5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl'>
+          <h2 className='mt-5 text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
             About the AJK Result Portal
           </h2>
+          <WaveAccent centered />
 
-          <p className='mt-5 text-sm leading-7 text-slate-500 sm:text-base'>
+          <p className='mt-5 text-sm leading-7 text-katen-body sm:text-base'>
             This result page provides a convenient interface for students to
             search examination results using their roll number. Depending on the
             configured result source, the result card can display candidate
@@ -355,7 +395,7 @@ export default function ResultsPage() {
             status.
           </p>
 
-          <div className='mt-8 flex flex-wrap justify-center gap-3'>
+          <div className='mt-8 flex flex-wrap justify-center gap-2.5'>
             {[
               'Roll Number Search',
               'Subject Marks',
@@ -366,9 +406,9 @@ export default function ResultsPage() {
             ].map((item) => (
               <span
                 key={item}
-                className='inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700'
+                className='inline-flex items-center gap-2 rounded-full border border-katen-border bg-white px-4 py-2 text-xs font-bold text-katen-navy shadow-katen-card'
               >
-                <CheckCircle2 className='h-3.5 w-3.5 text-emerald-500' />
+                <CheckCircle2 className='h-3.5 w-3.5 text-katen-primary' />
                 {item}
               </span>
             ))}
@@ -376,31 +416,32 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      <section className='bg-white py-16 sm:py-20'>
+      <section className='border-t border-katen-border bg-white py-16 sm:py-20'>
         <div className='mx-auto max-w-4xl px-4 sm:px-6 lg:px-8'>
           <div className='text-center'>
-            <span className='text-xs font-black uppercase tracking-[0.2em] text-indigo-600'>
+            <span className='inline-flex rounded-full bg-katen-surface px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] text-katen-primary'>
               Frequently asked questions
             </span>
 
-            <h2 className='mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl'>
+            <h2 className='mt-3 text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
               Result Search FAQ
             </h2>
+            <WaveAccent centered />
           </div>
 
-          <div className='mt-10 space-y-4'>
+          <div className='mt-10 space-y-3.5'>
             {faqs.map((faq) => (
               <details
                 key={faq.question}
-                className='group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-200 hover:shadow-sm'
+                className='group rounded-2xl border border-katen-border bg-bgPrimary p-5 transition-colors open:bg-white open:shadow-katen-card'
               >
-                <summary className='flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-900'>
+                <summary className='flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-extrabold text-katen-navy'>
                   <span>{faq.question}</span>
 
-                  <HelpCircle className='h-5 w-5 shrink-0 text-indigo-500 transition group-open:rotate-12' />
+                  <HelpCircle className='h-5 w-5 shrink-0 text-katen-primary transition-transform duration-200 group-open:rotate-12' />
                 </summary>
 
-                <p className='mt-4 border-t border-slate-100 pt-4 text-sm leading-7 text-slate-500'>
+                <p className='mt-4 border-t border-katen-border pt-4 text-sm leading-7 text-katen-body'>
                   {faq.answer}
                 </p>
               </details>
@@ -409,24 +450,24 @@ export default function ResultsPage() {
         </div>
       </section>
 
-      <section className='bg-slate-950 py-16 sm:py-20'>
+      <section className='border-t border-katen-border bg-katen-surface/70 py-16 sm:py-20'>
         <div className='mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8'>
-          <div className='mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-indigo-300'>
+          <div className='mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-katen-gradient text-white shadow-katen-btn'>
             <GraduationCap className='h-7 w-7' />
           </div>
 
-          <h2 className='mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl'>
+          <h2 className='mt-5 text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
             Ready to check your result?
           </h2>
 
-          <p className='mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-400'>
+          <p className='mx-auto mt-3 max-w-xl text-sm leading-7 text-katen-body'>
             Enter your roll number above and view the result available from the
             configured examination result service.
           </p>
 
           <a
             href='#result-search'
-            className='mt-7 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/30 transition hover:bg-indigo-500'
+            className='mt-7 inline-flex items-center gap-2 rounded-full bg-katen-gradient px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.18em] text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:scale-95'
           >
             <Search className='h-4 w-4' />
             Search Result

@@ -5,10 +5,12 @@ import {
   Clock3,
   Heart,
   MessageCircle,
-  BookOpen,
 } from 'lucide-react'
 
+import AdBanner from '@/components/AdBanner'
 import { getLibraryArticles } from '@/utils/actions'
+
+export const revalidate = 0
 
 export const metadata = {
   title: 'Library | Education With Hamza',
@@ -16,12 +18,36 @@ export const metadata = {
     'Your saved and liked educational articles on Education With Hamza.',
 }
 
-function formatDate(date: Date | string) {
+function WaveAccent({ centered = false }: { centered?: boolean }) {
+  return (
+    <svg
+      width='44'
+      height='8'
+      viewBox='0 0 44 8'
+      fill='none'
+      aria-hidden='true'
+      className={`mt-1.5 text-katen-primary ${centered ? 'mx-auto' : ''}`}
+    >
+      <path
+        d='M1 6.5C4.5 1.5 8 1.5 11.5 6.5C15 1.5 18.5 1.5 22 6.5C25.5 1.5 29 1.5 32.5 6.5C36 1.5 39.5 1.5 43 6.5'
+        stroke='currentColor'
+        strokeWidth='2'
+        strokeLinecap='round'
+      />
+    </svg>
+  )
+}
+
+function formatDate(date?: Date | string | null) {
+  if (!date) return 'Recent'
+  const parsed = new Date(date)
+  if (Number.isNaN(parsed.getTime())) return 'Recent'
+
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  }).format(new Date(date))
+  }).format(parsed)
 }
 
 function getReadingTime(content?: string | null) {
@@ -48,167 +74,241 @@ function getInitials(name?: string | null) {
 }
 
 export default async function LibraryPage() {
-  const articles = await getLibraryArticles()
+  const rawArticles = await getLibraryArticles()
+  const articles = Array.isArray(rawArticles) ? rawArticles : []
+  const adSlot = process.env.NEXT_PUBLIC_ADSENSE_SLOT
 
   return (
-    <div className='min-h-screen'>
-      <section className='border-b border-gray-200 bg-white'>
-        <div className='mx-auto max-w-5xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14'>
-          <div className='flex items-center gap-2 text-sm font-medium text-[#3d348b]'>
-            <Bookmark size={17} />
+    <div className='min-h-screen bg-white text-katen-navy'>
+      {/* Header & Tabs */}
+      <section className='border-b border-katen-border bg-white'>
+        <div className='mx-auto max-w-[1180px] px-4 pb-0 pt-8 sm:px-6 lg:px-8'>
+          <div className='inline-flex items-center gap-2 rounded-full bg-katen-surface px-3.5 py-1.5 text-[11px] font-semibold text-katen-primary'>
+            <Bookmark size={13} />
             <span>Your library</span>
           </div>
 
-          <h1 className='mt-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl'>
-            Library
-          </h1>
+          <div className='mt-3 flex flex-col gap-5 pb-8 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <h1 className='text-3xl font-extrabold tracking-tight text-katen-navy sm:text-4xl'>
+                Library
+              </h1>
+              <WaveAccent />
 
-          <p className='mt-3 max-w-2xl text-[15px] leading-7 text-gray-500'>
-            Keep track of the articles you want to read, revisit, and learn
-            from.
-          </p>
-
-          <div className='mt-7 flex items-center gap-6'>
-            <div className='relative pb-3 text-sm font-semibold text-[#3d348b]'>
-              Saved articles
-              <span className='absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#3d348b]' />
+              <p className='mt-3 max-w-2xl text-sm leading-relaxed text-katen-body sm:text-[15px]'>
+                Keep track of the articles you want to read, revisit, and learn
+                from.
+              </p>
             </div>
 
             <Link
+              href='/latest'
+              className='group inline-flex w-fit items-center gap-2 rounded-full border border-katen-border bg-white px-5 py-2.5 text-xs font-semibold text-katen-navy transition-all duration-200 hover:border-katen-primary/40 hover:bg-katen-surface hover:text-katen-primary'
+            >
+              Browse latest
+              <ArrowRight
+                size={14}
+                className='transition-transform duration-200 group-hover:translate-x-0.5'
+              />
+            </Link>
+          </div>
+
+          <nav
+            aria-label='Library tabs'
+            className='flex items-center gap-2 overflow-x-auto pb-4 sm:gap-3'
+          >
+            <Link
+              href='/library'
+              className='shrink-0 rounded-full bg-katen-gradient px-5 py-2 text-xs font-semibold text-white shadow-katen-btn transition-all duration-200 sm:text-sm'
+            >
+              Saved articles
+            </Link>
+
+            <Link
               href='/library/liked'
-              className='pb-3 text-sm font-medium text-gray-400 transition hover:text-gray-700'
+              className='shrink-0 rounded-full border border-katen-border bg-white px-5 py-2 text-xs font-semibold text-katen-body transition-all duration-200 hover:border-katen-primary/30 hover:bg-katen-surface hover:text-katen-navy sm:text-sm'
             >
               Liked articles
             </Link>
-          </div>
+          </nav>
         </div>
       </section>
 
-      <main className='mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:px-10 lg:py-10'>
+      {/* Main Feed + Sidebar */}
+      <main className='mx-auto max-w-[1180px] px-4 py-10 sm:px-6 lg:px-8'>
         {articles.length === 0 ? (
           <EmptyLibrary />
         ) : (
-          <div className='space-y-1'>
-            {articles.map((article: any) => {
-              const authorName = article.user?.name || 'Education With Hamza'
+          <div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]'>
+            <section className='space-y-5'>
+              {articles.map((article: any, index: number) => {
+                const authorName = article.user?.name || 'Education With Hamza'
+                const readingTime = getReadingTime(article.content)
+                const image =
+                  article.image ||
+                  article.coverImage ||
+                  article.featuredImage ||
+                  null
 
-              const readingTime = getReadingTime(article.content)
+                return (
+                  <div key={article.id} className='space-y-5'>
+                    <article className='group rounded-2xl border border-katen-border bg-white p-5 shadow-katen-card transition-all duration-300 hover:-translate-y-1 hover:border-katen-primary/30 hover:shadow-xl sm:p-6'>
+                      <div className='flex flex-col-reverse gap-5 sm:flex-row sm:items-center sm:justify-between'>
+                        <div className='min-w-0 flex-1'>
+                          <div className='mb-3 flex flex-wrap items-center gap-2'>
+                            {article.user?.image ? (
+                              <img
+                                src={article.user.image}
+                                alt={authorName}
+                                className='h-7 w-7 rounded-full object-cover ring-1 ring-katen-border'
+                              />
+                            ) : (
+                              <div className='flex h-7 w-7 items-center justify-center rounded-full bg-katen-gradient text-[9px] font-bold text-white'>
+                                {getInitials(authorName)}
+                              </div>
+                            )}
 
-              const image =
-                article.image ||
-                article.coverImage ||
-                article.featuredImage ||
-                null
+                            <Link
+                              href={
+                                article.user?.id
+                                  ? `/profile/${article.user.id}`
+                                  : '/profile'
+                              }
+                              className='text-xs font-semibold text-katen-navy transition-colors group-hover:text-katen-primary'
+                            >
+                              {authorName}
+                            </Link>
 
-              return (
-                <article
-                  key={article.id}
-                  className='group border-b border-gray-200 py-7 first:pt-2'
-                >
-                  <div className='flex gap-5 sm:gap-7'>
-                    <div className='min-w-0 flex-1'>
-                      <div className='mb-3 flex items-center gap-2'>
-                        {article.user?.image ? (
-                          <img
-                            src={article.user.image}
-                            alt={authorName}
-                            className='h-7 w-7 rounded-full object-cover'
-                          />
-                        ) : (
-                          <div className='flex h-7 w-7 items-center justify-center rounded-full bg-[#3d348b] text-[9px] font-bold text-white'>
-                            {getInitials(authorName)}
+                            <span className='h-1 w-1 rounded-full bg-katen-border' />
+
+                            <span className='text-xs text-katen-body'>
+                              {formatDate(article.createdAt)}
+                            </span>
                           </div>
-                        )}
 
-                        <Link
-                          href={
-                            article.user?.id
-                              ? `/profile/${article.user.id}`
-                              : '/profile'
-                          }
-                          className='text-xs font-semibold text-gray-700 hover:text-[#3d348b]'
-                        >
-                          {authorName}
-                        </Link>
-
-                        <span className='text-xs text-gray-400'>·</span>
-
-                        <span className='text-xs text-gray-400'>
-                          {formatDate(article.createdAt)}
-                        </span>
-                      </div>
-
-                      <Link href={`/articles/${article.slug}`}>
-                        <h2 className='max-w-3xl text-xl font-bold leading-tight tracking-[-0.02em] text-gray-950 transition group-hover:text-[#3d348b] sm:text-2xl'>
-                          {article.title}
-                        </h2>
-                      </Link>
-
-                      {article.description && (
-                        <Link href={`/articles/${article.slug}`}>
-                          <p className='mt-2 line-clamp-2 max-w-2xl text-[14px] leading-6 text-gray-500 sm:text-[15px]'>
-                            {article.description}
-                          </p>
-                        </Link>
-                      )}
-
-                      <div className='mt-4 flex flex-wrap items-center gap-2'>
-                        {article.category?.name && (
-                          <span className='rounded-full bg-[#3d348b]/8 px-3 py-1 text-[11px] font-semibold text-[#3d348b]'>
-                            {article.category.name}
-                          </span>
-                        )}
-
-                        {article.topics?.slice(0, 2).map((item: any) => (
-                          <Link
-                            key={item.id}
-                            href={`/topics/${item.topic.slug}`}
-                            className='rounded-full bg-gray-100 px-3 py-1 text-[11px] font-medium text-gray-500 transition hover:bg-gray-200'
-                          >
-                            {item.topic.name}
+                          <Link href={`/articles/${article.slug}`}>
+                            <h2 className='line-clamp-2 text-xl font-extrabold leading-snug tracking-[-0.02em] text-katen-navy transition-colors duration-200 group-hover:text-katen-primary sm:text-2xl'>
+                              {article.title}
+                            </h2>
                           </Link>
-                        ))}
 
-                        <span className='flex items-center gap-1 text-[11px] text-gray-400'>
-                          <Clock3 size={13} />
-                          {readingTime} min read
-                        </span>
+                          {article.description && (
+                            <Link href={`/articles/${article.slug}`}>
+                              <p className='mt-2 line-clamp-2 text-sm leading-relaxed text-katen-body'>
+                                {article.description}
+                              </p>
+                            </Link>
+                          )}
+
+                          <div className='mt-4 flex flex-wrap items-center gap-2'>
+                            {article.category?.name && (
+                              <span className='rounded-full bg-katen-gradient px-3 py-1 text-[11px] font-semibold text-white'>
+                                {article.category.name}
+                              </span>
+                            )}
+
+                            {article.topics?.slice(0, 2).map((item: any) => (
+                              <Link
+                                key={item.id}
+                                href={`/topics/${item.topic.slug}`}
+                                className='rounded-full border border-katen-border bg-katen-surface px-3 py-1 text-[11px] font-medium text-katen-navy transition-colors hover:border-katen-primary/40 hover:text-katen-primary'
+                              >
+                                {item.topic.name}
+                              </Link>
+                            ))}
+
+                            <span className='inline-flex items-center gap-1 text-xs text-katen-body'>
+                              <Clock3 size={12} />
+                              {readingTime} min read
+                            </span>
+                          </div>
+
+                          <div className='mt-4 flex items-center gap-4 border-t border-katen-border pt-3.5 text-xs text-katen-body'>
+                            <span className='inline-flex items-center gap-1.5'>
+                              <Heart size={14} className='text-katen-primary' />
+                              {article._count?.likes || 0}
+                            </span>
+
+                            <span className='inline-flex items-center gap-1.5'>
+                              <MessageCircle size={14} />
+                              {article._count?.reviews || 0}
+                            </span>
+
+                            <span className='ml-auto inline-flex items-center gap-1.5 rounded-full bg-katen-surface px-3 py-1 text-[11px] font-semibold text-katen-primary'>
+                              <Bookmark size={13} fill='currentColor' />
+                              Saved
+                            </span>
+                          </div>
+                        </div>
+
+                        {image && (
+                          <Link
+                            href={`/articles/${article.slug}`}
+                            className='relative h-48 w-full shrink-0 overflow-hidden rounded-xl bg-katen-surface sm:h-[136px] sm:w-[200px]'
+                          >
+                            <img
+                              src={image}
+                              alt={article.title}
+                              className='h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105'
+                            />
+                          </Link>
+                        )}
                       </div>
+                    </article>
 
-                      <div className='mt-4 flex items-center gap-4 text-[11px] text-gray-400'>
-                        <span className='flex items-center gap-1.5'>
-                          <Heart size={14} />
-                          {article._count?.likes || 0}
-                        </span>
-
-                        <span className='flex items-center gap-1.5'>
-                          <MessageCircle size={14} />
-                          {article._count?.reviews || 0}
-                        </span>
-
-                        <span className='ml-auto flex items-center gap-1.5 font-medium text-[#3d348b]'>
-                          <Bookmark size={14} fill='currentColor' />
-                          Saved
-                        </span>
+                    {index === 2 && adSlot && (
+                      <div className='rounded-2xl border border-katen-border bg-white p-4 shadow-katen-card'>
+                        <p className='mb-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-katen-body'>
+                          Sponsored
+                        </p>
+                        <AdBanner adSlot={adSlot} />
                       </div>
-                    </div>
-
-                    {image && (
-                      <Link
-                        href={`/articles/${article.slug}`}
-                        className='relative hidden h-[120px] w-[180px] shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:block md:h-[135px] md:w-[210px]'
-                      >
-                        <img
-                          src={image}
-                          alt={article.title}
-                          className='h-full w-full object-cover transition duration-500 group-hover:scale-105'
-                        />
-                      </Link>
                     )}
                   </div>
-                </article>
-              )
-            })}
+                )
+              })}
+            </section>
+
+            <aside className='hidden lg:block'>
+              <div className='sticky top-24 space-y-6'>
+                <div className='rounded-2xl border border-katen-border bg-white p-6 shadow-katen-card'>
+                  <div className='flex h-10 w-10 items-center justify-center rounded-full bg-katen-surface text-katen-primary'>
+                    <Bookmark size={18} />
+                  </div>
+
+                  <h3 className='mt-4 text-base font-extrabold text-katen-navy'>
+                    Reading list
+                  </h3>
+                  <WaveAccent />
+
+                  <p className='mt-3 text-xs leading-relaxed text-katen-body'>
+                    {articles.length}{' '}
+                    {articles.length === 1 ? 'article' : 'articles'} saved for
+                    revision and study sessions.
+                  </p>
+
+                  <Link
+                    href='/library/liked'
+                    className='group mt-5 inline-flex items-center gap-2 rounded-full bg-katen-gradient px-4 py-2 text-xs font-semibold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover'
+                  >
+                    View liked articles
+                    <ArrowRight
+                      size={13}
+                      className='transition-transform duration-200 group-hover:translate-x-0.5'
+                    />
+                  </Link>
+                </div>
+
+                {adSlot && (
+                  <div className='rounded-2xl border border-katen-border bg-white p-4 shadow-katen-card'>
+                    <p className='mb-2 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-katen-body'>
+                      Sponsored
+                    </p>
+                    <AdBanner adSlot={adSlot} />
+                  </div>
+                )}
+              </div>
+            </aside>
           </div>
         )}
       </main>
@@ -218,25 +318,29 @@ export default async function LibraryPage() {
 
 function EmptyLibrary() {
   return (
-    <div className='flex min-h-[450px] flex-col items-center justify-center px-5 text-center'>
-      <div className='flex h-16 w-16 items-center justify-center rounded-2xl bg-[#3d348b]/10 text-[#3d348b]'>
-        <Bookmark size={28} />
+    <div className='mx-auto flex min-h-[420px] max-w-xl flex-col items-center justify-center rounded-2xl border border-katen-border bg-white px-6 py-14 text-center shadow-katen-card'>
+      <div className='flex h-16 w-16 items-center justify-center rounded-full bg-katen-gradient text-white shadow-katen-btn'>
+        <Bookmark size={26} />
       </div>
 
-      <h2 className='mt-5 text-xl font-bold text-gray-900'>
+      <h2 className='mt-5 text-xl font-extrabold text-katen-navy'>
         Your library is empty
       </h2>
+      <WaveAccent centered />
 
-      <p className='mt-2 max-w-md text-sm leading-6 text-gray-500'>
-        Save articles you want to come back to and they’ll appear here.
+      <p className='mt-3 max-w-md text-sm leading-relaxed text-katen-body'>
+        Save articles you want to come back to and they&apos;ll appear here.
       </p>
 
       <Link
         href='/latest'
-        className='mt-6 inline-flex items-center gap-2 rounded-xl bg-[#3d348b] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#342d78]'
+        className='group mt-7 inline-flex items-center gap-2 rounded-full bg-katen-gradient px-6 py-3 text-xs font-semibold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover'
       >
         Browse latest articles
-        <ArrowRight size={16} />
+        <ArrowRight
+          size={14}
+          className='transition-transform duration-200 group-hover:translate-x-0.5'
+        />
       </Link>
     </div>
   )
