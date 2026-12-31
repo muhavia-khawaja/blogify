@@ -3164,10 +3164,19 @@ export async function getPublicProfile(userId: string) {
     return null
   }
 }
+export type SubscriptionActionState = {
+  success: boolean | null
+  message: string
+}
 
-export async function saveSubscriptionAction(email: string) {
+export async function saveSubscriptionAction(
+  _prevState: SubscriptionActionState,
+  formData: FormData,
+): Promise<SubscriptionActionState> {
   try {
-    const cleanEmail = email.trim().toLowerCase()
+    const rawEmail = formData.get('email')
+    const cleanEmail =
+      typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
 
     if (!cleanEmail) {
       return {
@@ -3177,7 +3186,6 @@ export async function saveSubscriptionAction(email: string) {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
     if (!emailRegex.test(cleanEmail)) {
       return {
         success: false,
@@ -3186,9 +3194,7 @@ export async function saveSubscriptionAction(email: string) {
     }
 
     const existingSubscription = await prisma.subscription.findUnique({
-      where: {
-        email: cleanEmail,
-      },
+      where: { email: cleanEmail },
     })
 
     if (existingSubscription) {
@@ -3199,9 +3205,7 @@ export async function saveSubscriptionAction(email: string) {
     }
 
     await prisma.subscription.create({
-      data: {
-        email: cleanEmail,
-      },
+      data: { email: cleanEmail },
     })
 
     return {
@@ -3210,7 +3214,6 @@ export async function saveSubscriptionAction(email: string) {
     }
   } catch (error) {
     console.error('saveSubscriptionAction error:', error)
-
     return {
       success: false,
       message: 'Something went wrong. Please try again later.',

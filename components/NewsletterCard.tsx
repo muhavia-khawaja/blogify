@@ -1,31 +1,14 @@
 'use client'
 
-import React, { useActionState } from 'react'
-import { useFormStatus } from 'react-dom'
-import { saveSubscriptionAction } from '@/utils/actions'
-
-type SubscriptionActionState = {
-  success: boolean | null
-  message: string
-}
+import React, { useState, useTransition } from 'react'
+import {
+  saveSubscriptionAction,
+  type SubscriptionActionState,
+} from '@/utils/actions'
 
 const initialState: SubscriptionActionState = {
   success: null,
   message: '',
-}
-
-function SubmitButton() {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type='submit'
-      disabled={pending}
-      className='w-full rounded-full bg-katen-gradient py-2.5 text-sm font-semibold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60'
-    >
-      {pending ? 'Signing Up...' : 'Sign Up'}
-    </button>
-  )
 }
 
 function WaveAccent() {
@@ -49,13 +32,29 @@ function WaveAccent() {
 }
 
 export default function NewsletterCard() {
-  const [state, formAction] = useActionState(
-    saveSubscriptionAction as unknown as (
-      prevState: SubscriptionActionState,
-      formData: FormData,
-    ) => Promise<SubscriptionActionState>,
-    initialState,
-  )
+  const [state, setState] = useState<SubscriptionActionState>(initialState)
+  const [email, setEmail] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+
+    startTransition(async () => {
+      try {
+        const result = await saveSubscriptionAction(state, formData)
+        setState(result)
+        if (result.success) {
+          setEmail('')
+        }
+      } catch {
+        setState({
+          success: false,
+          message: 'Something went wrong. Please try again later.',
+        })
+      }
+    })
+  }
 
   return (
     <div className='rounded-2xl border border-katen-border bg-white p-6 text-center shadow-katen-card'>
@@ -67,20 +66,24 @@ export default function NewsletterCard() {
         Get fresh study guides and articles straight to your inbox.
       </p>
 
-      <form
-        key={state.success ? 'subscribed' : 'idle'}
-        action={formAction}
-        className='mt-4 space-y-3'
-      >
+      <form onSubmit={handleSubmit} className='mt-4 space-y-3'>
         <input
           type='email'
           name='email'
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           autoComplete='email'
           placeholder='Email address...'
           className='w-full rounded-full border border-katen-border px-4 py-2.5 text-sm text-katen-navy placeholder:text-katen-body transition-colors focus:border-katen-primary focus:outline-none focus:ring-4 focus:ring-katen-primary/10'
         />
-        <SubmitButton />
+        <button
+          type='submit'
+          disabled={isPending}
+          className='w-full rounded-full bg-katen-gradient py-2.5 text-sm font-semibold text-white shadow-katen-btn transition-all duration-200 hover:-translate-y-0.5 hover:bg-katen-gradient-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60'
+        >
+          {isPending ? 'Signing Up...' : 'Sign Up'}
+        </button>
       </form>
 
       {state.message ? (
